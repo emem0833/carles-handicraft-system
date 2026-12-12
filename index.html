@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Carles Handicrafts — Discover, Support & Preserve Local Craft | #CarlesdaBest</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: #e9ecef; }
+
+    .hero-banner {
+      width: 100%;
+      background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url('img/gigantes-bg.jpg');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      min-height: 420px;
+      max-height: 70vh;
+      padding: 3rem 1rem;
+    }
+
+    .hero-content { max-width: 800px; padding: 2rem; width: 100%; }
+    .hero-badge {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    .hero-content h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; text-shadow: 2px 2px 8px rgba(0,0,0,0.3); }
+    .hero-content p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.95; }
+
+    .hero-search {
+      display: flex;
+      background: white;
+      border-radius: 60px;
+      overflow: hidden;
+      max-width: 550px;
+      margin: 0 auto;
+    }
+    .hero-search input { flex: 1; padding: 1rem 1.5rem; border: none; font-size: 1rem; outline: none; }
+    .hero-search button { background: #2d5016; border: none; padding: 0 2rem; color: white; font-weight: 600; cursor: pointer; font-size: 1rem; font-family: inherit; }
+    .hero-search button:hover { background: #1e3a0c; }
+
+    @media (max-width: 768px) {
+      .hero-banner { min-height: 380px; max-height: 60vh; padding: 2rem 1rem; }
+      .hero-content h1 { font-size: 2rem; }
+      .hero-content p { font-size: 0.9rem; }
+      .hero-search { flex-direction: column; border-radius: 30px; }
+      .hero-search input { padding: 0.8rem 1.2rem; }
+      .hero-search button { padding: 0.8rem; }
+    }
+
+    .app-wrapper { display: flex; min-height: 100vh; align-items: stretch; }
+
+    .sidebar {
+      width: 280px; min-width: 280px; max-width: 280px; flex-shrink: 0;
+      background: #f5f7f0; color: #2d5016;
+      position: sticky; top: 0; height: 100vh; max-height: 100vh;
+      display: flex; flex-direction: column; z-index: 200;
+      overflow-y: auto; border-right: 1px solid #eef2e6;
+      box-sizing: border-box; align-self: flex-start;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: #d4e8c4; border-radius: 10px; }
+
+    .sidebar-header { padding: 1.6rem 1.3rem 1.4rem; display: flex; gap: 14px; align-items: flex-start; flex-shrink: 0; }
+    .brand-seal {
+      width: 54px; height: 54px; border-radius: 50%; background: white;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #e5e9df; box-shadow: 0 2px 8px rgba(45, 80, 22, 0.08);
+      flex-shrink: 0; overflow: hidden;
+    }
+    .brand-seal img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+    .brand-seal.no-logo { background: linear-gradient(135deg, #2d5016, #1e3a0c); }
+    .brand-seal.no-logo::before {
+      content: '\f06c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+      font-size: 1.3rem; color: #a8d47a;
+    }
+    .brand-text { flex: 1; min-width: 0; padding-top: 4px; }
+    .brand-text h1 { font-size: 1.2rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.4px; color: #1e3a0c; margin: 0 0 5px 0; }
+    .brand-text .subtitle { font-size: 0.75rem; font-style: italic; color: #6a7a5e; font-weight: 500; margin-bottom: 10px; line-height: 1.35; }
+
+    .sidebar-nav { flex: 1; display: flex; flex-direction: column; padding: 0.5rem 1rem 1rem; gap: 0.4rem; }
+    .nav-section-label {
+      font-size: 0.6rem; font-weight: 700; color: #7a8a6a;
+      text-transform: uppercase; letter-spacing: 1.4px;
+      padding: 1rem 0.5rem 0.4rem;
+    }
+    .nav-section-label:first-child { padding-top: 0.4rem; }
+
+    .nav-tab {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0.85rem 1rem; background: white;
+      border: 1px solid #eef2e6; border-radius: 12px;
+      font-family: inherit; font-weight: 600; color: #4a5a3e;
+      cursor: pointer; font-size: 0.92rem; width: 100%;
+      text-align: left; transition: all 0.2s ease;
+    }
+    .nav-tab i:first-child { width: 20px; font-size: 1rem; text-align: center; color: #7a8a6a; flex-shrink: 0; transition: color 0.2s ease; }
+    .nav-tab .nav-label { flex: 1; }
+    .nav-tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(45, 80, 22, 0.08); border-color: #2d5016; color: #2d5016; }
+    .nav-tab:hover i:first-child { color: #2d5016; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #2d5016 0%, #1e3a0c 100%);
+      color: white; font-weight: 700; border-color: #2d5016;
+      box-shadow: 0 4px 12px rgba(45, 80, 22, 0.2);
+    }
+    .nav-tab.active i:first-child { color: #a8d47a; }
+
+    .official-info-card {
+      margin: 1.5rem 1.3rem 0.5rem; padding: 1.5rem 0 0.5rem;
+      background: transparent; border: none;
+      border-top: 1px solid #e5e9df; flex-shrink: 0;
+    }
+    .official-info-card .lgu-lines { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.95rem; }
+    .official-info-card .lgu-line { font-size: 0.72rem; color: #4a5a3e; display: flex; align-items: flex-start; gap: 9px; line-height: 1.5; font-weight: 500; }
+    .official-info-card .lgu-line i { color: #a8b0a8; width: 12px; font-size: 0.7rem; flex-shrink: 0; margin-top: 3px; }
+    .official-info-card .lgu-link, .official-info-card .lgu-link:visited {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: #2d5016 !important; text-decoration: none !important;
+      font-size: 0.72rem; font-weight: 700; transition: all 0.15s ease;
+      letter-spacing: 0.2px; border-bottom: 1px solid rgba(45, 80, 22, 0.2); padding-bottom: 2px;
+    }
+    .official-info-card .lgu-link:hover { color: #1e3a0c !important; gap: 11px; border-bottom-color: #2d5016; }
+    .official-info-card .lgu-link i { font-size: 0.78rem; }
+
+    .sidebar-signature {
+      padding: 1.2rem 1.3rem 1.5rem; text-align: center; margin-top: auto;
+      border-top: 1px solid #e5e9df; flex-shrink: 0;
+    }
+    .sidebar-signature .signature-main { font-size: 0.7rem; color: #2d5016; font-style: italic; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .sidebar-signature .signature-main i { font-size: 0.6rem; color: #c17a5e; }
+    .sidebar-signature .signature-credit { font-size: 0.58rem; color: #7a8a6a; letter-spacing: 0.3px; line-height: 1.5; }
+
+    .main-content { flex: 1; min-width: 0; background: #f5f7f0; min-height: 100vh; overflow-x: hidden; }
+    .content-section { display: none; padding: 1.8rem; }
+    .content-section.active { display: block; }
+
+    .menu-toggle {
+      display: none; position: fixed; top: 1rem; left: 1rem;
+      background: #2d5016; color: white; border: none;
+      width: 48px; height: 48px; border-radius: 50%;
+      font-size: 1.4rem; cursor: pointer; z-index: 1001;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: flex; align-items: center; justify-content: center; }
+      .sidebar { position: fixed; left: -300px; transition: left 0.3s ease; z-index: 999; height: 100dvh; top: 0; }
+      .sidebar.open { left: 0; }
+      .main-content { width: 100%; }
+      .content-section { padding: 1.2rem; }
+      .craft-item { flex-direction: column; }
+      .craft-image { width: 100%; height: 170px; }
+      .material-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+    }
+
+    .material-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem; }
+
+    .material-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      cursor: pointer; border: 1px solid #eef2e6;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+    .material-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(45, 80, 22, 0.12); border-color: #2d5016; }
+    .material-card.selected { border-color: #2d5016; box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.12); }
+    .material-image { width: 100%; height: 160px; object-fit: cover; background: #e9f5db; display: block; transition: transform 0.4s ease; }
+    .material-card:hover .material-image { transform: scale(1.04); }
+    .material-info { padding: 1rem; text-align: center; }
+    .material-name { font-weight: 800; color: #2d5016; font-size: 1.05rem; }
+    .material-origin { font-size: 0.75rem; color: #006994; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+
+    .craft-list { display: flex; flex-direction: column; gap: 1.25rem; }
+    .craft-item {
+      background: white; border-radius: 16px; overflow: hidden;
+      display: flex; cursor: pointer; border: 1px solid #eef2e6;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .craft-item:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45, 80, 22, 0.1); border-color: #2d5016; }
+    .craft-image { width: 150px; height: 150px; object-fit: cover; background: #e9f5db; flex-shrink: 0; transition: transform 0.4s ease; }
+    .craft-item:hover .craft-image { transform: scale(1.04); }
+    .craft-details { padding: 1.1rem 1.3rem; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .craft-title { font-size: 1.2rem; color: #2d5016; font-weight: 800; margin-bottom: 4px; line-height: 1.25; }
+    .cultural-tag {
+      background: #c17a5e; color: white; padding: 0.25rem 0.7rem;
+      border-radius: 20px; font-size: 0.7rem;
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 8px; width: fit-content; font-weight: 600;
+    }
+    .craft-seller { font-size: 0.8rem; color: #666; margin-top: 3px; }
+    .craft-description { font-size: 0.85rem; color: #555; margin-top: 5px; }
+    .craft-rating-preview { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.76rem; color: #666; }
+    .craft-rating-stars { color: #d99a00; letter-spacing: 1px; }
+    .craft-rating-score { color: #2d5016; font-weight: 800; }
+
+    #map { height: 500px; border-radius: 16px; margin-bottom: 1.5rem; border: 1px solid #ddd; z-index: 1; position: relative; }
+
+    .map-controls { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    .map-btn {
+      background: #2d5016; color: white; border: none;
+      padding: 0.5rem 1rem; border-radius: 30px;
+      font-size: 0.8rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    }
+    .map-btn:hover { background: #1e3a0c; }
+    .location-filter-btn.active { background: #006994; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }
+    .map-layer-btn { background: #006994; }
+    .map-layer-btn:hover { background: #004d66; }
+
+    .location-list { display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto; margin-top: 1rem; }
+    .location-item {
+      background: white; padding: 1rem; border-radius: 12px;
+      border-left: 4px solid #2d5016; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .location-item:hover { background: #fafbf8; transform: translateX(5px); }
+    .location-item.active { background: #e9f5db; border-left-width: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .location-name { font-weight: 800; color: #2d5016; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+    .location-address { font-size: 0.75rem; color: #5a6e5a; margin-top: 5px; }
+    .location-material { display: inline-block; background: #e9ecef; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; margin-top: 5px; color: #2d5016; }
+    .custom-marker-icon { border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .custom-marker div:hover { transform: scale(1.1); transition: transform 0.2s; }
+    .leaflet-popup { transition: all 0.2s; }
+    .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+
+    .leaflet-control-zoom {
+      border: none !important; box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
+      border-radius: 8px !important; overflow: hidden;
+    }
+    .leaflet-control-zoom a {
+      background-color: white !important; color: #2d5016 !important;
+      width: 44px !important; height: 44px !important; line-height: 44px !important;
+      font-size: 22px !important; font-weight: bold !important;
+    }
+    .leaflet-control-zoom a:hover { background-color: #2d5016 !important; color: white !important; }
+    .leaflet-control-zoom-in { border-bottom: 1px solid #ddd !important; }
+
+    .suggestion-box { background: linear-gradient(135deg, #e9f5db 0%, #d4e8c4 100%); border-radius: 16px; padding: 1.2rem; margin-top: 1.5rem; border-left: 5px solid #006994; }
+    .suggestion-box h3 { color: #2d5016; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 8px; }
+    .suggestion-items { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .suggestion-chip { background: white; padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.85rem; font-weight: 600; color: #2d5016; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: none; font-family: inherit; }
+    .suggestion-chip:hover { background: #2d5016; color: white; }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      z-index: 2000; overflow-y: auto; justify-content: center;
+      align-items: flex-start; padding: 1rem;
+    }
+
+    .modal-content {
+      background: #f5f7f0; margin: auto; max-width: 850px;
+      width: 100%; border-radius: 20px; overflow: hidden;
+      position: relative; max-height: calc(100vh - 2rem);
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    }
+
+    .close-modal {
+      position: absolute; top: 1rem; right: 1rem;
+      background: rgba(255,255,255,0.95); border: none;
+      width: 40px; height: 40px; border-radius: 50%;
+      font-size: 1.5rem; cursor: pointer; z-index: 25;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.15s ease;
+    }
+    .close-modal:hover { transform: rotate(90deg); }
+
+    .modal-hero {
+      position: relative; width: 100%; height: 380px;
+      overflow: hidden; flex-shrink: 0; background: #1a2e12;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-hero-bg {
+      position: absolute; inset: -20px;
+      background-size: cover; background-position: center;
+      filter: blur(30px) brightness(0.4); z-index: 0;
+      transition: background-image 0.3s ease;
+    }
+    .modal-hero-image { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .modal-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.88) 100%);
+      z-index: 2; pointer-events: none;
+    }
+    .modal-hero-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.5rem 1.8rem; color: white; z-index: 3; }
+    .modal-hero-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .modal-hero-badge {
+      background: rgba(255,255,255,0.22); backdrop-filter: blur(10px);
+      padding: 0.3rem 0.85rem; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .modal-hero-badge.badge-rating { background: rgba(255, 193, 7, 0.95); color: #2d5016; border-color: rgba(255, 193, 7, 0.5); }
+    .modal-hero-title {
+      font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px;
+      line-height: 1.15; text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      margin-bottom: 0.4rem;
+    }
+    .modal-hero-meta { font-size: 0.82rem; opacity: 0.95; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .modal-hero-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .modal-action-bar {
+      display: flex; gap: 0.5rem; padding: 0.8rem 1.5rem;
+      background: white; border-bottom: 1px solid #eef2e6;
+      flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .modal-action-bar::-webkit-scrollbar { display: none; }
+
+    .modal-action-btn {
+      background: #f5f7f0; color: #2d5016;
+      border: 1px solid #eef2e6; padding: 0.55rem 1rem;
+      border-radius: 100px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
+    }
+    .modal-action-btn:hover { background: #2d5016; color: white; border-color: #2d5016; }
+    .modal-action-btn.saved { background: #ffe6e6; border-color: #ff4757; color: #ff4757; }
+    .modal-action-btn.saved:hover { background: #ff4757; color: white; }
+
+    .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+
+    .craft-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.7rem; margin-bottom: 1.5rem; }
+    .craft-info-card {
+      background: white; border: 1px solid #eef2e6; border-radius: 12px;
+      padding: 0.9rem; display: flex; align-items: center; gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .craft-info-card:hover { border-color: #2d5016; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(45, 80, 22, 0.08); }
+    .craft-info-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #2d5016, #1e3a0c);
+      color: white; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem; flex-shrink: 0;
+    }
+    .craft-info-text { display: flex; flex-direction: column; min-width: 0; }
+    .craft-info-label { font-size: 0.66rem; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .craft-info-value { font-size: 0.88rem; font-weight: 700; color: #2d5016; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .collapsible-section {
+      background: white; border: 1px solid #eef2e6;
+      border-radius: 14px; margin-bottom: 0.9rem;
+      overflow: hidden; transition: all 0.2s ease;
+    }
+    .collapsible-section.open { box-shadow: 0 4px 16px rgba(45, 80, 22, 0.06); }
+
+    .collapsible-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 1.2rem; cursor: pointer; user-select: none;
+      transition: background 0.15s ease; gap: 12px;
+    }
+    .collapsible-header:hover { background: #fafbf8; }
+    .collapsible-header-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .collapsible-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #e9f5db, #d4e8c4);
+      color: #2d5016; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; flex-shrink: 0;
+    }
+    .collapsible-title {
+      font-size: 0.98rem; font-weight: 800; color: #2d5016;
+      letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .collapsible-subtitle { font-size: 0.75rem; color: #888; font-weight: 500; margin-top: 2px; }
+    .collapsible-count {
+      background: #e9f5db; color: #2d5016;
+      padding: 2px 8px; border-radius: 100px;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .collapsible-chevron { color: #2d5016; font-size: 0.9rem; transition: transform 0.25s ease; flex-shrink: 0; }
+    .collapsible-section.open .collapsible-chevron { transform: rotate(180deg); }
+
+    .collapsible-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .collapsible-section.open .collapsible-body { max-height: 3000px; }
+    .collapsible-body-inner { padding: 0 1.2rem 1.2rem 1.2rem; }
+
+    .modal-description { color: #444; line-height: 1.7; font-size: 0.92rem; }
+    .modal-description p + p { margin-top: 0.7rem; }
+    .modal-description .cultural-note {
+      margin-top: 0.9rem; padding: 0.9rem 1rem;
+      background: linear-gradient(135deg, #e9f5db, #d4e8c4);
+      border-left: 3px solid #2d5016; border-radius: 10px;
+      font-size: 0.88rem; color: #2d5016; font-style: italic; line-height: 1.6;
+    }
+
+    .materials-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+    .material-check-item {
+      background: #fafbf8; border: 1px solid #eef2e6;
+      border-radius: 10px; padding: 0.7rem 0.9rem;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.83rem; color: #333;
+    }
+    .material-check-item i { color: #2d5016; font-size: 0.85rem; width: 18px; text-align: center; flex-shrink: 0; }
+
+    .steps-timeline { display: flex; flex-direction: column; gap: 0.6rem; }
+    .step-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: #fafbf8; padding: 0.9rem 1rem;
+      border-radius: 12px; border: 1px solid #eef2e6;
+      transition: all 0.15s ease;
+    }
+    .step-item:hover { border-color: #2d5016; background: white; transform: translateX(4px); box-shadow: 0 2px 8px rgba(45, 80, 22, 0.06); }
+    .step-number {
+      background: linear-gradient(135deg, #2d5016, #1e3a0c);
+      color: white; width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(45, 80, 22, 0.25);
+    }
+    .step-text { flex: 1; color: #333; line-height: 1.55; font-size: 0.88rem; padding-top: 5px; }
+
+    .location-section-enhanced {
+      background: linear-gradient(135deg, #e9f5db 0%, #d4e8c4 100%);
+      border-radius: 12px; padding: 1.2rem; border-left: 4px solid #2d5016;
+    }
+    .location-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: white; padding: 0.4rem 0.9rem;
+      border-radius: 100px; font-size: 0.75rem;
+      color: #2d5016; font-weight: 600;
+      border: 1px solid rgba(45, 80, 22, 0.1);
+    }
+    .btn-map-view-enhanced {
+      background: #006994; color: white; border: none;
+      padding: 0.7rem 1.3rem; border-radius: 100px;
+      margin-top: 0.8rem; cursor: pointer; width: 100%;
+      font-size: 0.85rem; font-family: inherit; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-map-view-enhanced:hover { background: #004d66; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 105, 148, 0.3); }
+
+    .seller-card { display: flex; gap: 1rem; align-items: flex-start; }
+    .seller-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #2d5016, #1e3a0c);
+      color: white; font-weight: 800; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .seller-details { flex: 1; min-width: 0; }
+    .seller-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .seller-name-row h4 { font-size: 1rem; font-weight: 800; color: #2d5016; margin: 0; }
+    .verified-badge {
+      background: #2d5016; color: white; font-size: 0.62rem;
+      font-weight: 700; padding: 0.2rem 0.55rem;
+      border-radius: 100px; display: inline-flex;
+      align-items: center; gap: 4px; letter-spacing: 0.3px;
+    }
+    .seller-meta-row, .seller-location-row {
+      font-size: 0.8rem; color: #555;
+      display: flex; align-items: center; gap: 6px; margin-bottom: 0.25rem;
+    }
+    .seller-meta-row i, .seller-location-row i { color: #2d5016; width: 14px; text-align: center; }
+    .seller-actions-row { margin-top: 0.7rem; }
+    .seller-action-btn {
+      background: #2d5016; color: white; border: none;
+      padding: 0.5rem 1rem; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .seller-action-btn:hover { background: #1e3a0c; }
+
+    .video-tutorial-enhanced { border-radius: 12px; overflow: hidden; background: #0f0f1a; position: relative; }
+    .video-frame { position: relative; padding-bottom: 56.25%; height: 0; background: #0f0f1a; }
+    .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .video-no-tutorial { padding: 50px 20px; text-align: center; color: white; opacity: 0.85; }
+    .video-no-tutorial i { font-size: 1.8rem; color: #ffc107; margin-bottom: 8px; display: block; }
+
+    .gallery-enhanced { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+    .gallery-enhanced .gallery-thumb {
+      width: 100%; aspect-ratio: 1; height: auto;
+      object-fit: cover; border-radius: 10px;
+      cursor: pointer; border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .gallery-enhanced .gallery-thumb:hover { transform: scale(1.03); border-color: #2d5016; }
+    .gallery-enhanced .gallery-thumb.active { border-color: #ffc107; box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25); }
+
+    .rating-summary {
+      display: grid; grid-template-columns: 160px 1fr; gap: 1.2rem;
+      background: #fafbf8; border-radius: 12px; padding: 1.1rem;
+      margin-bottom: 1rem; border: 1px solid #eef2e6; align-items: center;
+    }
+    .rating-big { text-align: center; border-right: 1px solid #eef2e6; padding-right: 1.2rem; }
+    .rating-big-num { font-size: 2.6rem; font-weight: 800; color: #2d5016; line-height: 1; letter-spacing: -2px; }
+    .rating-big-stars { color: #ffc107; font-size: 1rem; letter-spacing: 2px; margin: 6px 0 4px; }
+    .rating-big-count { font-size: 0.72rem; color: #888; }
+    .rating-breakdown { display: flex; flex-direction: column; gap: 5px; }
+    .rating-bar-row { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
+    .rating-bar-label { color: #666; font-weight: 600; min-width: 28px; }
+    .rating-bar-track { flex: 1; height: 7px; background: #f0f0f0; border-radius: 100px; overflow: hidden; }
+    .rating-bar-fill { height: 100%; background: linear-gradient(90deg, #ffc107, #ffb300); border-radius: 100px; transition: width 0.6s ease; }
+    .rating-bar-count { color: #888; font-size: 0.7rem; min-width: 26px; text-align: right; }
+
+    .review-form-enhanced { background: #fafbf8; border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1rem; border: 1px solid #eef2e6; }
+    .review-form-title { color: #2d5016; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.7rem; display: flex; align-items: center; gap: 8px; }
+    .review-input, .review-textarea {
+      width: 100%; padding: 9px 13px; margin-bottom: 9px;
+      border-radius: 10px; border: 1px solid #ddd;
+      font-size: 0.84rem; font-family: inherit;
+      outline: none; transition: border-color 0.15s ease;
+    }
+    .review-input:focus, .review-textarea:focus { border-color: #2d5016; box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1); }
+    .review-textarea { resize: vertical; min-height: 60px; }
+    .review-submit-btn {
+      background: #2d5016; color: white; border: none;
+      padding: 0.65rem 1.3rem; border-radius: 100px;
+      cursor: pointer; font-weight: 700; font-size: 0.82rem;
+      width: 100%; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .review-submit-btn:hover { background: #1e3a0c; }
+
+    .reviews-list-enhanced { display: flex; flex-direction: column; gap: 0.7rem; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+    .review-card-enhanced { background: #fafbf8; border-radius: 10px; padding: 0.9rem 1rem; border: 1px solid #eef2e6; border-left: 3px solid #2d5016; }
+    .review-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .review-avatar { width: 34px; height: 34px; border-radius: 50%; background: #e9f5db; color: #2d5016; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .review-meta-info { flex: 1; min-width: 0; }
+    .review-author { font-size: 0.85rem; font-weight: 700; color: #2d5016; margin-bottom: 2px; }
+    .review-stars-date { font-size: 0.7rem; color: #888; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .review-stars-date .stars { color: #ffc107; letter-spacing: 1px; }
+    .review-body { font-size: 0.85rem; color: #444; line-height: 1.5; }
+    .reviews-empty { text-align: center; padding: 24px 15px; color: #999; font-size: 0.82rem; font-style: italic; }
+
+    .admin-reply { margin-top: 10px; margin-left: 44px; padding: 10px 14px; background: linear-gradient(135deg, #e9f5db, #d4e8c4); border-left: 3px solid #2d5016; border-radius: 8px; font-size: 0.83rem; }
+    .admin-reply-header { font-weight: 700; color: #2d5016; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+    .admin-reply-body { color: #333; line-height: 1.5; }
+    .admin-reply-date { font-size: 0.68rem; color: #888; margin-top: 4px; }
+
+    .related-crafts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.7rem; }
+    .related-craft-card { background: #fafbf8; border: 1px solid #eef2e6; border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.15s ease; }
+    .related-craft-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(45, 80, 22, 0.1); border-color: #2d5016; }
+    .related-craft-card img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .related-craft-card .info { padding: 0.55rem 0.65rem; }
+    .related-craft-card .name { font-size: 0.78rem; font-weight: 700; color: #2d5016; margin-bottom: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .related-craft-card .meta { font-size: 0.65rem; color: #888; }
+
+    .ratings-section { margin-top: 2rem; padding: 1.5rem; background: #f9fbf5; border-radius: 16px; border: 1px solid #e9f5db; }
+    .average-rating { text-align: center; padding: 1rem; background: linear-gradient(135deg, #2d5016, #1e3a0c); color: white; border-radius: 12px; margin-bottom: 1rem; }
+    .average-rating .big-rating { font-size: 2.5rem; font-weight: bold; }
+    .average-rating .stars-big { font-size: 1.2rem; letter-spacing: 4px; }
+    .reviews-list { max-height: 400px; overflow-y: auto; margin-top: 1rem; }
+    .review-item { background: white; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid #2d5016; }
+    .review-header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 6px; }
+    .reviewer-name { font-weight: bold; color: #2d5016; }
+    .review-rating { color: #ffc107; }
+    .review-date { font-size: 0.7rem; color: #999; }
+    .review-comment { color: #333; line-height: 1.4; margin-top: 0.5rem; }
+
+    .admin-fab {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #2d5016; color: white;
+      width: 55px; height: 55px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 100; border: none;
+      font-size: 1.3rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transition: transform 0.15s ease;
+    }
+    .admin-fab:hover { transform: scale(1.08); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #2d5016; color: white; padding: 10px 20px;
+      border-radius: 25px; z-index: 1200; animation: fadeOut 3s forwards;
+    }
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    .rating-stars { display: flex; gap: 8px; justify-content: center; margin: 0.5rem 0; }
+    .star { font-size: 1.6rem; cursor: pointer; color: #ddd; }
+    .star:hover, .star.active { color: #ffc107; }
+
+    .seller-info-box { background: #fff3cd; border-radius: 12px; padding: 1rem; margin: 0.5rem 0 1rem; border-left: 4px solid #ffc107; }
+    .seller-info-box h4 { color: #2d5016; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+    .seller-info-box p { margin-bottom: 0.3rem; font-size: 0.9rem; }
+
+    .fullscreen-viewer {
+      display: none; position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; background: rgba(0,0,0,0.95);
+      z-index: 9999; justify-content: center; align-items: center;
+    }
+    .fullscreen-viewer img { max-width: 90%; max-height: 90%; object-fit: contain; }
+    .fullscreen-viewer .close-fullscreen { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; z-index: 10000; }
+    .fullscreen-viewer .nav-prev, .fullscreen-viewer .nav-next { position: absolute; top: 50%; transform: translateY(-50%); color: white; font-size: 50px; cursor: pointer; padding: 20px; z-index: 10000; }
+    .fullscreen-viewer .nav-prev { left: 20px; }
+    .fullscreen-viewer .nav-next { right: 20px; }
+    .fullscreen-viewer .counter { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: white; background: rgba(0,0,0,0.6); padding: 5px 15px; border-radius: 20px; font-size: 14px; }
+
+    @media (max-width: 768px) {
+      .modal { padding: 0; }
+      .modal-content { max-width: 100%; border-radius: 0; max-height: 100vh; }
+      .modal-hero { height: 260px; }
+      .modal-hero-title { font-size: 1.3rem; }
+      .modal-hero-content { padding: 1rem 1.2rem; }
+      .modal-action-bar { padding: 0.65rem 0.9rem; gap: 5px; }
+      .modal-action-btn span { display: none; }
+      .modal-action-btn { padding: 0.5rem 0.75rem; }
+      .modal-body { padding: 1rem; }
+      .craft-info-grid { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+      .craft-info-card { padding: 0.7rem; gap: 8px; }
+      .craft-info-icon { width: 32px; height: 32px; font-size: 0.82rem; }
+      .craft-info-label { font-size: 0.6rem; }
+      .craft-info-value { font-size: 0.78rem; }
+      .rating-summary { grid-template-columns: 1fr; gap: 0.9rem; padding: 1rem; }
+      .rating-big { border-right: none; border-bottom: 1px solid #eef2e6; padding-right: 0; padding-bottom: 1rem; }
+      .rating-big-num { font-size: 2.2rem; }
+      .seller-card { gap: 0.8rem; }
+      .seller-avatar { width: 48px; height: 48px; font-size: 1rem; }
+      .seller-name-row h4 { font-size: 0.92rem; }
+      .materials-checklist { grid-template-columns: 1fr; }
+      .related-crafts-grid { grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+      .collapsible-header { padding: 0.9rem 1rem; }
+      .collapsible-icon { width: 32px; height: 32px; font-size: 0.82rem; }
+      .collapsible-title { font-size: 0.9rem; }
+      .collapsible-subtitle { font-size: 0.7rem; }
+      .collapsible-body-inner { padding: 0 1rem 1rem 1rem; }
+      .admin-reply { margin-left: 0; }
+    }
+
+    .modal-action-btn.danger-btn { color: #c0392b; border-color: rgba(192, 57, 43, 0.2); }
+    .modal-action-btn.danger-btn:hover { background: #c0392b; color: white; border-color: #c0392b; }
+
+    .report-modal-content { max-width: 480px; }
+    .report-modal-header { background: linear-gradient(135deg, #c0392b 0%, #96281b 100%); color: white; padding: 1.2rem 1.5rem; }
+    .report-modal-header h3 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 10px; margin: 0; }
+    .report-modal-body { padding: 1.5rem; }
+    .report-modal-body .report-subtitle { font-size: 0.85rem; color: #666; margin-bottom: 1.2rem; line-height: 1.5; }
+    .report-field { margin-bottom: 1rem; }
+    .report-field label { display: block; font-size: 0.8rem; font-weight: 700; color: #2d5016; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .report-field select, .report-field input, .report-field textarea {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid #e0e0e0; border-radius: 10px;
+      font-family: inherit; font-size: 0.9rem; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .report-field select:focus, .report-field input:focus, .report-field textarea:focus { border-color: #2d5016; box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1); }
+    .report-field textarea { resize: vertical; min-height: 80px; }
+    .report-required-note { font-size: 0.75rem; color: #999; margin-top: 4px; }
+    .report-actions { display: flex; gap: 10px; margin-top: 1.2rem; }
+    .report-cancel-btn { flex: 1; background: white; color: #666; border: 1.5px solid #e0e0e0; padding: 10px 16px; border-radius: 100px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .report-cancel-btn:hover { background: #f5f5f5; }
+    .report-submit-btn { flex: 1; background: linear-gradient(135deg, #c0392b 0%, #96281b 100%); color: white; border: none; padding: 10px 16px; border-radius: 100px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .report-submit-btn:hover { opacity: 0.92; }
+    .report-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .report-success { background: #e9f5db; border-left: 4px solid #2d5016; padding: 1rem 1.2rem; border-radius: 10px; color: #2d5016; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+    .report-success i { font-size: 1.3rem; }
+
+    .about-page { max-width: 720px; margin: 0 auto; padding: 1rem 0 3rem; }
+    .about-head { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid #e5e9df; }
+    .about-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7a8a6a; margin-bottom: 0.6rem; }
+    .about-head h1 { font-size: 2.4rem; font-weight: 800; color: #1e3a0c; letter-spacing: -0.8px; line-height: 1.1; margin-bottom: 0.9rem; }
+    .about-lede { font-size: 1.02rem; line-height: 1.65; color: #4a5a3e; font-weight: 400; }
+
+    .about-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 1.5rem; max-width: 640px; }
+    .about-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+
+    .about-section { margin-bottom: 2.8rem; }
+    .about-section h2 { font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7a8a6a; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid #eef2e6; }
+    .about-section p { font-size: 0.96rem; line-height: 1.75; color: #3a4a2e; margin-bottom: 0.9rem; }
+    .about-section p:last-child { margin-bottom: 0; }
+    .about-section strong { color: #1e3a0c; font-weight: 700; }
+
+    .about-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 0.5rem; }
+    .about-stat { text-align: left; padding-left: 1rem; border-left: 2px solid #2d5016; }
+    .about-stat-num { font-size: 1.8rem; font-weight: 800; color: #2d5016; line-height: 1; letter-spacing: -0.5px; margin-bottom: 0.4rem; }
+    .about-stat-label { font-size: 0.72rem; color: #6a7a5e; font-weight: 500; line-height: 1.35; }
+
+    .about-list { list-style: none; padding: 0; margin-top: 0.5rem; }
+    .about-list li { position: relative; padding-left: 1.4rem; padding-bottom: 0.6rem; font-size: 0.94rem; line-height: 1.6; color: #3a4a2e; }
+    .about-list li::before { content: ""; position: absolute; left: 0; top: 0.6rem; width: 6px; height: 6px; background: #2d5016; border-radius: 50%; }
+
+    .about-footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e5e9df; }
+    .about-footer p { font-size: 0.82rem; color: #7a8a6a; line-height: 1.6; }
+    .about-hash { display: inline-block; color: #2d5016; font-weight: 600; margin-left: 4px; }
+
+    @media (max-width: 768px) {
+      .about-page { padding: 0.5rem 0 2rem; }
+      .about-head h1 { font-size: 1.8rem; }
+      .about-lede { font-size: 0.95rem; }
+      .about-photos { grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 100%; }
+      .about-stats { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+      .about-stat-num { font-size: 1.5rem; }
+      .about-section { margin-bottom: 2rem; }
+    }
+
+    .section-head { margin-bottom: 1.6rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e9df; }
+    .section-head .eyebrow { font-size: 0.68rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #a8b0a8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+    .section-head .eyebrow::before { content: ''; width: 24px; height: 2px; background: #2d5016; }
+    .section-head h1 { font-size: 2rem; font-weight: 800; color: #1e3a0c; letter-spacing: -0.6px; line-height: 1.15; margin: 0 0 0.4rem 0; }
+    .section-head p { font-size: 0.95rem; color: #6a7a5e; line-height: 1.5; margin: 0; max-width: 600px; }
+
+    .custom-file-upload {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px dashed #d4e8c4; background: #f9fbf5;
+      border-radius: 10px; padding: 12px 8px; cursor: pointer;
+      transition: all 0.2s ease; text-align: center;
+      position: relative; overflow: hidden; min-height: 70px;
+    }
+    .custom-file-upload:hover { border-color: #2d5016; background: #e9f5db; }
+    .custom-file-upload input[type="file"] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .upload-icon { font-size: 1.2rem; color: #2d5016; margin-bottom: 4px; }
+    .upload-text { font-size: 0.72rem; color: #666; font-weight: 600; }
+    .upload-preview-img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 2; display: none; }
+    .upload-filename { font-size: 0.65rem; color: #2d5016; margin-top: 4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: none; z-index: 3; }
+    .has-file .upload-icon, .has-file .upload-text { display: none; }
+    .has-file .upload-filename { display: block; }
+    .has-file { border-style: solid; border-color: #2d5016; background: #e9f5db; }
+
+    .crafts-showall {
+      background: #2d5016; color: white; border: none;
+      padding: 9px 18px; border-radius: 100px;
+      cursor: pointer; font-size: 0.82rem; font-family: inherit;
+      font-weight: 600; display: inline-flex; align-items: center;
+      gap: 6px; white-space: nowrap; transition: background 0.15s ease;
+    }
+    .crafts-showall:hover { background: #1e3a0c; }
+
+    /* IN-APP DIRECTIONS PANEL */
+    .route-panel {
+      position: absolute; top: 10px; right: 10px; z-index: 1000;
+      background: white; border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      max-width: 320px; width: calc(100% - 20px);
+      overflow: hidden; display: none; border: 1px solid #eef2e6;
+    }
+    .route-panel.active { display: block; }
+    .route-panel-header {
+      background: linear-gradient(135deg, #2d5016, #1e3a0c);
+      color: white; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 0.88rem;
+    }
+    .route-panel-header i { margin-right: 6px; }
+    .route-panel-close {
+      background: rgba(255,255,255,0.15); border: none; color: white;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+      font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    }
+    .route-panel-close:hover { background: rgba(255,255,255,0.3); }
+    .route-summary {
+      padding: 10px 14px; background: #e9f5db;
+      border-bottom: 1px solid #eef2e6; display: flex;
+      gap: 14px; font-size: 0.78rem; flex-wrap: wrap;
+    }
+    .route-summary .route-stat { display: flex; align-items: center; gap: 5px; color: #2d5016; font-weight: 700; }
+    .route-summary .route-stat i { color: #7a8a6a; }
+    .route-steps { max-height: 320px; overflow-y: auto; padding: 4px 0; }
+    .route-step {
+      display: flex; gap: 10px; padding: 8px 14px;
+      font-size: 0.78rem; color: #333; line-height: 1.45;
+      border-bottom: 1px solid #f5f7f0; align-items: flex-start;
+    }
+    .route-step:last-child { border-bottom: none; }
+    .route-step .step-icon {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #e9f5db; color: #2d5016;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; flex-shrink: 0;
+    }
+    .route-step .step-text { flex: 1; }
+    .route-step .step-dist { font-size: 0.68rem; color: #999; white-space: nowrap; }
+
+    .leaflet-routing-container { display: none !important; }
+
+    .popup-directions-btn {
+      flex: 1; text-align: center; background: #006994; color: white;
+      padding: 6px; border-radius: 20px; border: none; cursor: pointer;
+      font-size: 11px; font-weight: 600; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 4px; transition: background 0.15s ease;
+    }
+    .popup-directions-btn:hover { background: #004d66; }
+    /* Numbered badges on the map route line */
+.route-seq-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #006994;
+    color: #fff;
+    border: 2.5px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+}
+
+/* Step rows with sequence number */
+.route-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2ee;
+}
+
+.route-step-arrival {
+    background: #f3f9f0;
+    border-radius: 8px;
+}
+
+.step-sequence {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #006994;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+.route-step-arrival .step-sequence {
+    background: #c0392b;
+}
+
+.step-icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #eef2ee;
+    color: #2d5016;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    margin-top: 1px;
+}
+
+.step-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.step-text {
+    font-size: 12.5px;
+    color: #333;
+    line-height: 1.35;
+    margin-bottom: 3px;
+}
+
+.step-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: #666;
+}
+
+.step-compass {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #eaf3f7;
+    color: #006994;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.step-compass i {
+    font-size: 10px;
+}
+
+.step-dist {
+    color: #2d5016;
+    font-weight: 600;
+}
+
+/* ETA summary chip */
+.route-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f8fbf7;
+    border-bottom: 1px solid #eef2ee;
+}
+
+.route-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #2d5016;
+    font-weight: 600;
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 14px;
+    border: 1px solid #e2ece1;
+}
+  </style>
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+
+  <div class="hero-banner">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-map-marker-alt"></i> Gigantes Island, Carles, Iloilo</div>
+      <h1>Discover Authentic Carlesanon Handicrafts</h1>
+      <p>Handwoven baskets · Buri hats · Shell crafts · Bamboo artisanal products<br>
+        <em style="font-size:0.9rem; opacity:0.85;">Himuon ta, amligan ta — the work of our hands, the pride of Carles.</em>
+      </p>
+      <div class="hero-search">
+        <input type="text" placeholder="Search crafts (bamboo, pandan, shell, buri) or locations..." id="heroSearchInput">
+        <button onclick="window.handleSearch()"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-wrapper">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-seal">
+          <img src="img/tourismlogo.png" alt="Carles Tourism"
+               onerror="this.style.display='none'; this.parentElement.classList.add('no-logo');">
+        </div>
+        <div class="brand-text">
+          <h1>Carles Handicrafts</h1>
+          <div class="subtitle">Himuon ta, amligan ta</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Explore</div>
+        <button class="nav-tab active" id="tabMaterials">
+          <i class="fas fa-seedling"></i>
+          <span class="nav-label">Materials</span>
+        </button>
+        <button class="nav-tab" id="tabCrafts">
+          <i class="fas fa-hands"></i>
+          <span class="nav-label">Crafts</span>
+        </button>
+
+        <div class="nav-section-label">Discover</div>
+        <button class="nav-tab" id="tabMap">
+          <i class="fas fa-map-marker-alt"></i>
+          <span class="nav-label">Geotagged Map</span>
+        </button>
+        <button class="nav-tab" id="tabReviews">
+          <i class="fas fa-star"></i>
+          <span class="nav-label">Reviews</span>
+        </button>
+
+        <div class="nav-section-label">Learn</div>
+        <button class="nav-tab" id="tabAbout">
+          <i class="fas fa-landmark"></i>
+          <span class="nav-label">About</span>
+        </button>
+
+        <div class="official-info-card">
+          <div class="lgu-lines">
+            <div class="lgu-line"><i class="fas fa-map-pin"></i> Bancal Port, Carles, Iloilo 5019</div>
+            <div class="lgu-line"><i class="fas fa-phone"></i> +63 945 799 3491</div>
+            <div class="lgu-line"><i class="fas fa-envelope"></i> lgucarlestourism@gmail.com</div>
+          </div>
+          <a href="https://www.facebook.com/CarlesTourismOfficial" target="_blank" class="lgu-link">
+            <i class="fab fa-facebook"></i>
+            <span>Follow Carles Tourism</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-signature">
+        <div class="signature-main">
+          <i class="fas fa-heart"></i>
+          <span>Atun ini — Carles, Iloilo</span>
+        </div>
+        <div class="signature-credit">
+          Built by Baco · Bolohabo · Aco · Marcelo
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="materialsSection" class="content-section active">
+        <div class="section-head">
+          <div class="eyebrow">The Collection</div>
+          <h1>Local Materials of Carles</h1>
+          <p>Natural resources that shape our traditional crafts. Click any card to explore.</p>
+        </div>
+        <div class="material-grid" id="materialGrid"></div>
+
+        <div id="materialDetail" style="display: none;">
+          <h3 style="color: #2d5016; margin: 1rem 0;"><i class="fas fa-hands-helping"></i> Traditional Crafts from this Material</h3>
+          <div class="craft-list" id="materialCrafts"></div>
+          <div class="suggestion-box" id="suggestionBox"></div>
+        </div>
+      </div>
+
+      <div id="craftsSection" class="content-section">
+        <div class="section-head">
+          <div class="eyebrow">Handmade in Carles</div>
+          <h1 id="craftsTitle">Take home a piece of Carles</h1>
+          <p>Handmade products from artisans across the municipality.</p>
+        </div>
+
+        <div style="text-align: right; margin-top: -1rem; margin-bottom: 1rem;">
+          <button onclick="showAllCrafts()" class="crafts-showall" id="showAllBtn" style="display:none;">
+            <i class="fas fa-list"></i> Show All Crafts
+          </button>
+        </div>
+
+        <div class="craft-list" id="allCrafts"></div>
+      </div>
+
+      <div id="reviewsSection" class="content-section">
+        <div class="ratings-section">
+          <h3 style="color: #2d5016; text-align: center;"><i class="fas fa-star"></i> All Visitor Reviews</h3>
+
+          <div id="averageRatingDisplay" class="average-rating">
+            <div class="big-rating" id="avgRating">0.0</div>
+            <div class="stars-big" id="avgStars">☆☆☆☆☆</div>
+            <div id="totalReviews">0 reviews</div>
+          </div>
+
+          <p style="text-align:center;color:#666;font-size:0.85rem;background:#e9f5db;padding:12px;border-radius:12px;">
+            <i class="fas fa-info-circle"></i> To write a review, open any craft and share your thoughts there!
+          </p>
+
+          <h4 style="margin-top: 1.5rem;"><i class="fas fa-comments"></i> Reviews from Visitors</h4>
+          <div id="reviewsList" class="reviews-list"><p style="text-align:center; color:#999;">Loading reviews...</p></div>
+        </div>
+      </div>
+
+      <div id="mapSection" class="content-section">
+        <div class="section-head">
+          <div class="eyebrow">Discover Carles</div>
+          <h1>Stores &amp; Material Sources</h1>
+          <p>Find where to buy authentic crafts and where artisans source their raw materials across the municipality.</p>
+        </div>
+        
+        <div class="map-controls">
+          <button class="map-btn" id="zoomToCabilao"><i class="fas fa-location-dot"></i> Cabilao(Pandan)</button>
+          <button class="map-btn" id="zoomToCawayan"><i class="fas fa-location-dot"></i> Cawayan (Bamboo)</button>
+          <button class="map-btn" id="zoomToBancal"><i class="fas fa-location-dot"></i> Bancal (Buri)</button>
+          <button class="map-btn" id="zoomToGigantes"><i class="fas fa-island"></i> Gigantes (Shells)</button>
+          <button class="map-btn" id="resetMap"><i class="fas fa-globe"></i> Reset View</button>
+          <button class="map-btn map-layer-btn" id="toggleSatellite"><i class="fas fa-satellite"></i> Satellite</button>
+          <button class="map-btn map-layer-btn" id="toggleStreet"><i class="fas fa-map"></i> Street View</button>
+          <button class="map-btn" id="currentLocationBtn"><i class="fas fa-location-arrow"></i> My Location</button>
+        </div>
+        <div class="map-controls" role="group" aria-label="Filter map locations">
+          <button class="map-btn location-filter-btn active" type="button" data-location-filter="all" aria-pressed="true">All Locations</button>
+          <button class="map-btn location-filter-btn" type="button" data-location-filter="store" aria-pressed="false"><i class="fas fa-store"></i> Stores</button>
+          <button class="map-btn location-filter-btn" type="button" data-location-filter="material" aria-pressed="false"><i class="fas fa-leaf"></i> Material Sources</button>
+        </div>
+        <div id="map"></div>
+
+        <h3><i class="fas fa-location-dot"></i> Stores, Craftmakers Communities &amp; Collection Sites</h3>
+        <div class="location-list" id="locationList"></div>
+        <p style="margin-top: 1rem; font-size: 0.75rem; color: #666; text-align: center;">
+          <i class="fas fa-info-circle"></i> Store pins appear automatically once the admin saves a store with an address.
+        </p>
+      </div>
+
+      <div id="aboutSection" class="content-section">
+        <div class="about-page">
+
+          <header class="about-head">
+            <div class="about-eyebrow">About</div>
+            <h1>Carles, Iloilo</h1>
+            <p class="about-lede">
+              A coastal municipality on the northern tip of Iloilo, home to the Gigantes Islands
+              and generations of craftspeople working with pandan, buri, bamboo, and shell.
+            </p>
+            <div class="about-photos">
+              <img src="img/gigantes.jpg" alt="Islas de Gigantes">
+              <img src="img/gigantes1.jpg" alt="Islas de Gigantes">
+              <img src="img/gigantes2.jpg" alt="Islas de Gigantes">
+              <img src="img/gigantes3.jpg" alt="Islas de Gigantes">
+            </div>
+          </header>
+
+          <section class="about-section">
+            <h2>History</h2>
+            <p>
+              Carles was founded on <strong>July 1, 1862</strong> and named after Spanish Governor
+              <strong>Jose Maria Carles y Dominguez</strong>. The first settlers arrived around 1846,
+              led by Francisco Ariola from Jolo, who cleared the area at Punta Bulakawe. As more
+              settlers arrived from Antique and Aklan, the settlement was originally called
+              <strong>Badiang</strong> — after the wild giant gabi plants that grew in abundance there.
+            </p>
+            <p>
+              In 1860, town leaders petitioned Governor Carles to become a municipality. Two years
+              later, Badiang was officially renamed Carles in his honor. Though it was demoted to a
+              barrio of Balasan in 1904, the Carles Separation Movement led by
+              <strong>Casimiro Andrada</strong> successfully regained municipal status on
+              <strong>January 1, 1920</strong>.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <h2>Today</h2>
+            <p>
+              Carles is known for its rich fishing grounds and destinations like
+              <strong>Islas de Gigantes</strong>, <strong>Sicogon Island</strong>, and
+              <strong>Cabugao Gamay Island</strong>. The local economy rests on fishing,
+              agriculture, and tourism — with craftspeople creating traditional products
+              from buri, bamboo, pandan leaves, and shells.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <h2>At a glance</h2>
+            <div class="about-stats">
+              <div class="about-stat">
+                <div class="about-stat-num">4</div>
+                <div class="about-stat-label">Local materials</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-num">9</div>
+                <div class="about-stat-label">Traditional crafts</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-num">6</div>
+                <div class="about-stat-label">Local artisans</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-num">1862</div>
+                <div class="about-stat-label">Year founded</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="about-section">
+            <h2>For Carlesanon artisans</h2>
+            <p>
+              This platform connects local craftspeople with visitors looking for authentic
+              Carles products. It documents traditional techniques, maps where raw materials
+              are sourced, and preserves craft knowledge for the next generation.
+            </p>
+            <ul class="about-list">
+              <li>Learn what crafts can be made from local materials</li>
+              <li>Find where to source materials with the geotagged map</li>
+              <li>Preserve traditional knowledge for future generations</li>
+              <li>Connect with tourists seeking authentic Carles products</li>
+            </ul>
+            
+              <!-- NEW ARTISAN REGISTRATION BUTTON -->
+            <div style="margin-top: 1.5rem; padding: 1.5rem; background: #e9f5db; border-radius: 12px; border: 1px solid #d4e8c4; text-align: center;">
+              <h3 style="color: #2d5016; font-size: 1.1rem; margin-bottom: 0.5rem;">Are you a local artisan?</h3>
+              <p style="font-size: 0.9rem; color: #4a5a3e; margin-bottom: 1rem;">Join our platform to showcase your crafts, pin your workshop on the map, and reach more tourists.</p>
+              
+              <button onclick="openArtisanRegisterModal()" class="btn-primary" style="padding: 12px 24px; font-size: 14px; border-radius: 100px; margin: 0 auto 10px auto; display: block;">
+                <i class="fas fa-store"></i> Register as a Verified Artisan
+              </button>
+              
+              <!-- NEW LOGIN LINK -->
+              <a href="artisan-login.html" style="font-size: 13px; color: #4a5a3e; font-weight: 600; text-decoration: none; border-bottom: 1px solid #4a5a3e; padding-bottom: 2px;">
+                Already registered? Log in to your account
+              </a>
+            </div>
+          </section>
+          <footer class="about-footer">
+            <p>
+              A project by the Municipality of Carles Tourism Office.
+              <span class="about-hash">#CarlesdaBest</span>
+            </p>
+          </footer>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="craftModal" class="modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeCraftModal()" aria-label="Close">&times;</button>
+
+      <div class="modal-hero">
+        <div class="modal-hero-bg" id="modalMainImageBg"></div>
+        <img id="modalMainImage" src="" alt="Craft" class="modal-hero-image">
+        <div class="modal-hero-overlay"></div>
+        <div class="modal-hero-content">
+          <div class="modal-hero-badges">
+            <span class="modal-hero-badge" id="modalMaterialBadge">
+              <i class="fas fa-leaf"></i> <span id="modalMaterialName">Craft</span>
+            </span>
+            <span class="modal-hero-badge badge-rating" id="modalRatingBadge" style="display:none;">
+              <i class="fas fa-star"></i> <span id="modalRatingValue">0.0</span>
+            </span>
+          </div>
+          <h2 id="modalTitle" class="modal-hero-title"></h2>
+          <div class="modal-hero-meta" id="modalHeroMeta"></div>
+        </div>
+      </div>
+
+      <div class="modal-action-bar">
+        <button class="modal-action-btn" id="saveCraftBtn" onclick="toggleSaveCraftModal()">
+          <i class="fas fa-heart"></i> <span>Save</span>
+        </button>
+        <button class="modal-action-btn" onclick="shareCurrentCraft()">
+          <i class="fas fa-share-alt"></i> <span>Share</span>
+        </button>
+        <button class="modal-action-btn" onclick="printCraftDetails()">
+          <i class="fas fa-print"></i> <span>Print</span>
+        </button>
+        <button class="modal-action-btn" onclick="copyCraftLinkModal()">
+          <i class="fas fa-link"></i> <span>Copy Link</span>
+        </button>
+        <button class="modal-action-btn danger-btn" onclick="openReportModal()" title="Report this craft">
+          <i class="fas fa-flag"></i> <span>Report</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="craft-info-grid" id="craftInfoGrid">
+          <div class="craft-info-card">
+            <div class="craft-info-icon"><i class="fas fa-signal"></i></div>
+            <div class="craft-info-text">
+              <span class="craft-info-label">Difficulty</span>
+              <span class="craft-info-value" id="craftDifficulty">Beginner</span>
+            </div>
+          </div>
+          <div class="craft-info-card">
+            <div class="craft-info-icon"><i class="fas fa-clock"></i></div>
+            <div class="craft-info-text">
+              <span class="craft-info-label">Time to Make</span>
+              <span class="craft-info-value" id="craftTime">2-3 hours</span>
+            </div>
+          </div>
+          <div class="craft-info-card">
+            <div class="craft-info-icon"><i class="fas fa-tag"></i></div>
+            <div class="craft-info-text">
+              <span class="craft-info-label">Price Range</span>
+              <span class="craft-info-value" id="craftPrice">₱150 - ₱500</span>
+            </div>
+          </div>
+          <div class="craft-info-card">
+            <div class="craft-info-icon"><i class="fas fa-ruler"></i></div>
+            <div class="craft-info-text">
+              <span class="craft-info-label">Size</span>
+              <span class="craft-info-value" id="craftSize">Medium</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section open" data-section="about">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-info-circle"></i></div>
+              <div>
+                <div class="collapsible-title">About this Craft</div>
+                <div class="collapsible-subtitle">Description and cultural heritage</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div id="modalDescription" class="modal-description"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section" data-section="materials">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-toolbox"></i></div>
+              <div>
+                <div class="collapsible-title">
+                  Materials, Tools & Sources
+                  <span class="collapsible-count" id="materialsCount">0</span>
+                </div>
+                <div class="collapsible-subtitle">What you need and where to find it</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="materials-checklist" id="materialsChecklist"></div>
+              <div style="margin-top: 1.2rem;">
+                <h4 style="color:#2d5016;margin-bottom:0.6rem;"><i class="fas fa-map-marker-alt"></i> Where to Find Materials</h4>
+                <div class="location-section-enhanced">
+                  <div id="materialLocations"></div>
+                  <button class="btn-map-view-enhanced" onclick="viewOnMap()">
+                    <i class="fas fa-map-marked-alt"></i> View on Geotagged Map
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section" id="sellerCollapsible" data-section="seller">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-user-tie"></i></div>
+              <div>
+                <div class="collapsible-title">Meet the Artisan</div>
+                <div class="collapsible-subtitle">The maker behind this craft</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="seller-card">
+                <div class="seller-avatar" id="sellerAvatar">M</div>
+                <div class="seller-details">
+                  <div class="seller-name-row">
+                    <h4 id="sellerNameText"></h4>
+                    <span class="verified-badge" title="Verified Artisan"><i class="fas fa-check-circle"></i> Verified</span>
+                  </div>
+                  <div class="seller-meta-row" id="sellerContactRow"></div>
+                  <div class="seller-location-row" id="sellerLocationRow"></div>
+                  <div class="seller-actions-row">
+                    <button class="seller-action-btn" onclick="contactSeller()">
+                      <i class="fas fa-comment-dots"></i> Contact Artisan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section" data-section="video-steps">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-play-circle"></i></div>
+              <div>
+                <div class="collapsible-title">Video Tutorial &amp; Step-by-Step Guide</div>
+                <div class="collapsible-subtitle">Watch and follow the craft process</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="video-tutorial-enhanced" id="videoTutorialContainer">
+                <div class="video-frame" id="videoFrameWrap">
+                  <iframe id="youtubeFrame" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title="Craft video tutorial"></iframe>
+                </div>
+              </div>
+              <div style="margin-top: 1.2rem;">
+                <h4 style="color:#2d5016;margin-bottom:0.7rem;"><i class="fas fa-list-ol"></i> Step-by-Step Guide <span class="collapsible-count" id="stepsCount">0</span></h4>
+                <div class="steps-timeline" id="stepInstructions"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section" data-section="gallery">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-images"></i></div>
+              <div>
+                <div class="collapsible-title">
+                  Photo Gallery
+                  <span class="collapsible-count" id="galleryCount">1</span>
+                </div>
+                <div class="collapsible-subtitle">More views of this craft</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="gallery-enhanced" id="photoGalleryThumbs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section open" data-section="reviews">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-star"></i></div>
+              <div>
+                <div class="collapsible-title">
+                  Reviews & Ratings
+                  <span class="collapsible-count" id="reviewsCountHeader">0</span>
+                </div>
+                <div class="collapsible-subtitle">What visitors are saying</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="rating-summary" id="ratingSummary">
+                <div class="rating-big">
+                  <div class="rating-big-num" id="craftAvgNum">0.0</div>
+                  <div class="rating-big-stars" id="craftAvgStars">☆☆☆☆☆</div>
+                  <div class="rating-big-count" id="craftReviewCount">0 reviews</div>
+                </div>
+                <div class="rating-breakdown" id="ratingBreakdown"></div>
+              </div>
+
+              <div class="review-form-enhanced" id="reviewFormSection">
+                <h4 class="review-form-title"><i class="fas fa-pen"></i> Share Your Experience</h4>
+                <div class="rating-stars" id="craftRatingStars">
+                  <i class="fas fa-star star" data-rating="1" role="button" tabindex="0" aria-label="1 star"></i>
+                  <i class="fas fa-star star" data-rating="2" role="button" tabindex="0" aria-label="2 stars"></i>
+                  <i class="fas fa-star star" data-rating="3" role="button" tabindex="0" aria-label="3 stars"></i>
+                  <i class="fas fa-star star" data-rating="4" role="button" tabindex="0" aria-label="4 stars"></i>
+                  <i class="fas fa-star star" data-rating="5" role="button" tabindex="0" aria-label="5 stars"></i>
+                </div>
+
+                <input type="text" id="craftReviewerName" class="review-input" placeholder="Your name" aria-label="Your name">
+                
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 9px; padding-left: 4px;">
+                    <input type="checkbox" id="craftAnonymous" style="width: 16px; height: 16px; cursor: pointer; margin: 0;" onchange="toggleAnonymous()">
+                    <label for="craftAnonymous" style="font-size: 0.85rem; color: #444; cursor: pointer; margin: 0; font-weight: normal;">Post my review anonymously</label>
+                </div>
+
+                <textarea id="craftReviewComment" class="review-textarea" placeholder="What did you think about this craft?" rows="3" maxlength="500" oninput="updateCharCount()" aria-label="Your review"></textarea>
+                <div id="charCount" style="text-align: right; font-size: 0.7rem; color: #888; margin-top: -5px; margin-bottom: 9px;">0 / 500 characters</div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.75rem; color: #555; font-weight: 600; display: block; margin-bottom: 4px;">Add Photo (Optional)</label>
+                        <div class="custom-file-upload" id="imageUploadBox" onclick="document.getElementById('reviewImageFile').click()">
+                            <i class="fas fa-camera upload-icon"></i>
+                            <div class="upload-text">Choose Photo</div>
+                            <div class="upload-filename" id="imageFileName"></div>
+                            <img id="imagePreview" class="upload-preview-img">
+                            <input type="file" id="reviewImageFile" accept="image/*" onchange="previewFile('image')">
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.75rem; color: #555; font-weight: 600; display: block; margin-bottom: 4px;">Add Video (Optional)</label>
+                        <div class="custom-file-upload" id="videoUploadBox" onclick="document.getElementById('reviewVideoFile').click()">
+                            <i class="fas fa-video upload-icon"></i>
+                            <div class="upload-text">Choose Video</div>
+                            <div class="upload-filename" id="videoFileName"></div>
+                            <input type="file" id="reviewVideoFile" accept="video/*" onchange="previewFile('video')">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="submitCraftReview()" class="review-submit-btn">
+                  <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+              </div>
+
+              <div class="reviews-list-enhanced" id="craftReviewsList">
+                <p class="reviews-empty">No reviews yet for this craft. Be the first!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapsible-section" id="relatedCraftsSection" data-section="related">
+          <div class="collapsible-header" onclick="toggleSection(this)">
+            <div class="collapsible-header-left">
+              <div class="collapsible-icon"><i class="fas fa-th-large"></i></div>
+              <div>
+                <div class="collapsible-title">You Might Also Like</div>
+                <div class="collapsible-subtitle">Similar crafts to explore</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-down collapsible-chevron"></i>
+          </div>
+          <div class="collapsible-body">
+            <div class="collapsible-body-inner">
+              <div class="related-crafts-grid" id="relatedCrafts"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="reportModal" class="modal">
+    <div class="modal-content report-modal-content">
+      <button class="close-modal" onclick="closeReportModal()" aria-label="Close">&times;</button>
+      <div class="report-modal-header">
+        <h3><i class="fas fa-flag"></i> Report this Craft</h3>
+      </div>
+      <div class="report-modal-body" id="reportFormBody">
+        <p class="report-subtitle">
+          Help us keep Carles Handicraft a safe and accurate platform. Report any inappropriate, misleading, or offensive content.
+        </p>
+
+        <div class="report-field">
+          <label>Reason *</label>
+          <select id="reportReason">
+            <option value="">-- Select a reason --</option>
+            <option value="Offensive Language">Offensive Language</option>
+            <option value="Inappropriate Image">Inappropriate Image</option>
+            <option value="Misleading Information">Misleading Information</option>
+            <option value="Copyright Violation">Copyright Violation</option>
+            <option value="Spam or Duplicate">Spam or Duplicate</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="report-field">
+          <label>Your Name *</label>
+          <input type="text" id="reportName" placeholder="e.g., Juan Dela Cruz" maxlength="100">
+        </div>
+
+        <div class="report-field">
+          <label>Your Email (optional)</label>
+          <input type="email" id="reportEmail" placeholder="e.g., juan@email.com" maxlength="255">
+        </div>
+
+        <div class="report-field">
+          <label>Additional Details (optional)</label>
+          <textarea id="reportDescription" placeholder="Tell us more about the issue..." maxlength="500"></textarea>
+        </div>
+
+        <p class="report-required-note">* Required fields</p>
+
+        <div class="report-actions">
+          <button class="report-cancel-btn" onclick="closeReportModal()">Cancel</button>
+          <button class="report-submit-btn" id="reportSubmitBtn" onclick="submitReport()">
+            <i class="fas fa-paper-plane"></i> Submit Report
+          </button>
+        </div>
+      </div>
+
+      <div class="report-modal-body" id="reportSuccessBody" style="display:none;">
+        <div class="report-success">
+          <i class="fas fa-check-circle"></i>
+          <div>
+            <strong>Report submitted</strong><br>
+            <span style="font-weight: 400; font-size: 0.85rem;">Thank you for helping keep our platform clean. Our team will review this shortly.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fullscreenViewer" class="fullscreen-viewer" onclick="closeFullscreen()">
+    <span class="close-fullscreen" onclick="closeFullscreen()">&times;</span>
+    <span class="nav-prev" onclick="event.stopPropagation(); prevImage()">&#10094;</span>
+    <span class="nav-next" onclick="event.stopPropagation(); nextImage()">&#10095;</span>
+    <img id="fullscreenImage" src="" alt="Fullscreen image">
+    <div class="counter" id="imageCounter"></div>
+  </div>
+
+  <div id="adminModal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header" style="background: #2d5016; color: white; padding: 15px; display: flex; justify-content: space-between;">
+        <h3>Admin Login</h3>
+        <button onclick="closeAdminModal()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="adminUser" placeholder="admin@carles.gov.ph" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd; font-family:inherit;">
+        <input type="password" id="adminPass" placeholder="Password" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd; font-family:inherit;">
+        <button onclick="adminLogin()" style="width:100%; padding:10px; background:#2d5016; color:white; border:none; border-radius:8px; cursor:pointer; font-family:inherit;">Login</button>
+        <p id="adminError" style="color:red; margin-top:10px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+      <div class="modal-header" style="background:#dc3545;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;"><i class="fas fa-exclamation-triangle"></i> Confirm Action</h3>
+        <button onclick="closeConfirmModal()" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:1.1rem;margin-bottom:20px;"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button onclick="closeConfirmModal()" style="padding:10px 20px;background:#6c757d;color:white;border:none;border-radius:8px;cursor:pointer;font-family:inherit;">Cancel</button>
+          <button id="confirmYesBtn" style="padding:10px 20px;background:#dc3545;color:white;border:none;border-radius:8px;cursor:pointer;font-family:inherit;">Yes, Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ai-chat-widget" style="position: fixed; bottom: 90px; right: 20px; z-index: 1500; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <div id="ai-chat-window" style="display: none; width: 320px; height: 400px; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid #eef2e6; overflow: hidden; flex-direction: column;">
+      
+      <div style="background: linear-gradient(135deg, #2d5016, #1e3a0c); color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-robot" style="font-size: 1.2rem; color: #a8d47a;"></i>
+          <div>
+            <h4 style="margin: 0; font-size: 0.9rem;">Carles Assistant</h4>
+            <span style="font-size: 0.7rem; opacity: 0.8;">Online</span>
+          </div>
+        </div>
+      
+      </div>
+
+      <div id="ai-chat-messages" style="flex: 1; padding: 15px; overflow-y: auto; background: #f9fbf5; display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: white; padding: 10px 12px; border-radius: 10px; border-bottom-left-radius: 2px; font-size: 0.85rem; color: #333; max-width: 85%; box-shadow: 0 1px 2px rgba(0,0,0,0.05); border: 1px solid #eef2e6;">
+          Maayong adlaw! 👋 I am the Carles AI Assistant. How can I help you today? (Ask about prices, shipping, or contact info)
+        </div>
+      </div>
+
+      <div style="padding: 10px; background: white; border-top: 1px solid #eef2e6; display: flex; gap: 8px;">
+        <input type="text" id="ai-chat-input" placeholder="Type a message..." style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 0.85rem; outline: none;" onkeypress="handleAIChatEnter(event)">
+        <button onclick="sendAIMessage()" style="background: #2d5016; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          <i class="fas fa-paper-plane" style="font-size: 0.8rem;"></i>
+        </button>
+      </div>
+    </div>
+
+    
+  </div>
+
+  <button class="admin-fab" onclick="openAdminModal()" aria-label="Admin login"><i class="fas fa-user-shield"></i></button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<!-- ARTISAN REGISTRATION MODAL -->
+<div id="artisanRegisterModal" class="modal">
+  <div class="modal-content" style="max-width: 600px;">
+    <button class="close-modal" onclick="closeArtisanRegisterModal()" aria-label="Close">&times;</button>
+    <div class="modal-header" style="background: #2d5016; color: white; padding: 15px;">
+      <h3 style="margin: 0;"><i class="fas fa-store"></i> Register as an Artisan</h3>
+    </div>
+    <div class="modal-body" style="background: #f9fbf5;">
+      <p style="font-size: 13px; color: #555; margin-bottom: 15px;">To ensure the authenticity of products on our map, please upload clear photos of your business permits. The Tourism Office will review your application.</p>
+      
+      <label>Name *</label>
+      <input type="text" id="regName" placeholder="e.g. Maria Santos" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;">
+      
+      <label>Store Name *</label>
+      <input type="text" id="regStoreName" placeholder="e.g. Maria's Woven Crafts" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;">
+      
+      <label>Contact Number *</label>
+      <input type="tel" id="regContact" maxlength="11" placeholder="e.g. 09123456789" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+      
+      <label>Store Address *</label>
+      <input type="text" id="regAddress" placeholder="e.g. Purok 2, Barangay Bancal" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;">
+            
+      <!-- NEW FIELDS ADDED HERE -->
+      <label>Email Address *</label>
+      <input type="email" id="regEmail" placeholder="e.g. maria@email.com" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;" required>
+      
+      <label>Create a Password *</label>
+      <input type="password" id="regPassword" placeholder="Create a secure password" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ddd;" required>
+      <!-- END OF NEW FIELDS -->
+      <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <div style="flex: 1;">
+          <label style="font-size: 12px; font-weight: 700;">Mayor's Permit *</label>
+          <div class="custom-file-upload" onclick="document.getElementById('regMayorPermit').click()" style="padding: 10px; border: 1px dashed #ccc; text-align: center; cursor: pointer;">
+            <input type="file" id="regMayorPermit" accept="image/*" style="display:none;" onchange="handleRegImageUpload(event, 'previewMayor')">
+            <div id="previewMayor" style="font-size: 11px; color: #666;">Click to Upload</div>
+          </div>
+        </div>
+        <div style="flex: 1;">
+          <label style="font-size: 12px; font-weight: 700;">BIR Certificate *</label>
+          <div class="custom-file-upload" onclick="document.getElementById('regBirPermit').click()" style="padding: 10px; border: 1px dashed #ccc; text-align: center; cursor: pointer;">
+            <input type="file" id="regBirPermit" accept="image/*" style="display:none;" onchange="handleRegImageUpload(event, 'previewBir')">
+            <div id="previewBir" style="font-size: 11px; color: #666;">Click to Upload</div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="flex: 1; margin-top: 10px;">
+          <label style="font-size: 12px; font-weight: 700;">DTI Registration (Optional)</label>
+          <div class="custom-file-upload" onclick="document.getElementById('regDtiPermit').click()" style="padding: 10px; border: 1px dashed #ccc; text-align: center; cursor: pointer;">
+            <input type="file" id="regDtiPermit" accept="image/*" style="display:none;" onchange="handleRegImageUpload(event, 'previewDti')">
+            <div id="previewDti" style="font-size: 11px; color: #666;">Click to Upload</div>
+          </div>
+      </div>
+
+      <button onclick="submitArtisanRegistration()" style="width: 100%; margin-top: 20px; background: #2d5016; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+        <i class="fas fa-paper-plane"></i> Submit Application
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+    const API_URL = 'http://localhost:5002/api';
+    let map = null;
+    let allMarkers = [];
+    let activeLocationFilter = 'all';
+    let materialsData = [];
+    let craftsData = [];
+    let reviewsData = [];
+    let reviewsLoaded = false;
+    let currentTileLayer = null;
+    let currentGallery = [];
+    let currentGalleryIndex = 0;
+    let currentCraftId = null;
+    let craftRating = 0;
+    let routingControl = null;
+    let userLocationCache = null;
+    let stepMarkers = []; // <--- ADD THIS
+
+    const craftInstructions = {
+        4: { steps: ["Select mature bamboo poles from Cawayan forest","Cut bamboo poles to desired length for the boat frame","Split larger poles if needed for the hull","Arrange poles side by side to form the boat base","Secure poles together using abaca rope or rattan ties","Add outriggers on both sides for balance and stability","Attach a small motor mount at the rear if desired","Test the pump boat in shallow water before use"], videoUrl: "https://www.youtube.com/embed/Mfqt3pPqswU" },
+        9: { steps: ["Collect small decorative shells","Clean and polish shells thoroughly","Apply strong adhesive to flat magnet","Press shell onto magnet and hold for 30 seconds","Let dry for 24 hours","Add protective coating if desired","Test magnet strength before selling"], videoUrl: "https://www.youtube.com/embed/ng6INWYOx5U" },
+        11: { steps: ["Collect small decorative shells from Gigantes Island","Clean and polish shells thoroughly","Drill tiny holes in each shell","Thread onto nylon string or wire","Add beads in between shells for design","Secure with clasp at both ends","Test strength before wearing"], videoUrl: "https://www.youtube.com/embed/AhAgieKdtXo" },
+        15: { steps: ["Harvest mature buri leaves from Bancal area","Remove thorns and cut leaves into strips","Soak strips in water overnight to soften","Dry under the sun for 1-2 days until flexible","Weave using the traditional banig pattern","Fold edges and secure with fiber ties","Trim excess and your mat is ready"], videoUrl: "https://www.youtube.com/embed/6d38UOKcBiY" },
+        16: { steps: ["Select small polished shells of similar size","Drill tiny holes in each shell","Arrange shells in desired pattern","Thread onto nylon string or wire","Add beads in between shells for design","Secure with clasp at both ends","Test strength before wearing"], videoUrl: "https://www.youtube.com/embed/nUGiC6BwgG4" },
+        17: { steps: ["Collect clean shells from Gigantes Island shores","Wash shells thoroughly with soap and water","Drill small holes on each shell using fine drill bit","Arrange shells by size (largest at bottom)","Thread shells onto fishing line or abaca cord","Tie knots between each shell to secure spacing","Attach to a wooden ring or driftwood base"], videoUrl: "https://www.youtube.com/embed/RUIU6N18D44" },
+        18: { steps: ["Harvest mature pandan leaves from Cabilao area","Remove thorns and cut leaves into strips","Soak strips in saltwater for 2 hours to soften","Dry under the sun for 1-2 days until flexible","Weave using the traditional banig pattern","Fold edges and secure with fiber ties","Trim excess and your mat is ready"], videoUrl: "https://www.youtube.com/embed/SCU9SwNEe_s" }
+    };
+
+    const genericStepsByMaterial = {
+        1: ["Harvest mature pandan leaves from Cabilao area","Remove thorns and cut leaves into uniform strips","Soak strips in saltwater for 2 hours to soften","Dry under the sun for 1-2 days until flexible","Weave using the traditional banig pattern","Fold edges and secure with fiber ties","Trim excess and your pandan craft is ready"],
+        2: ["Collect clean shells from Gigantes Island shores","Wash shells thoroughly with soap and water","Sort shells by size and color","Drill small holes if needed for threading","Arrange or attach shells to your base design","Secure with adhesive or cord as required","Let dry completely before use or display"],
+        3: ["Harvest mature buri leaves from Bancal area","Remove thorns and cut leaves into strips","Soak strips in water overnight to soften","Dry under the sun for 1-2 days until flexible","Weave or fold using traditional patterns","Secure edges with fiber or natural ties","Trim and finish your buri craft"],
+        4: ["Select mature bamboo poles from Cawayan forest","Cut bamboo to desired length and size","Split larger poles if needed for finer work","Sand surfaces smooth to remove splinters","Arrange and assemble pieces as designed","Secure joints with abaca rope or rattan ties","Apply protective finish and let dry"]
+    };
+
+    const genericMaterialsByMaterial = {
+        1: ["Pandan leaves (mature)", "Cutting tool or scissors", "Water basin for soaking", "Weaving frame or mat", "Fiber ties for finishing"],
+        2: ["Clean shells (various sizes)", "Adhesive or strong thread", "Small drill bit", "Base material (cord, ring, or frame)", "Protective clear coating"],
+        3: ["Buri palm leaves (mature)", "Cutting tool", "Drying rack or mat", "Weaving tools", "Natural dye (optional)"],
+        4: ["Bamboo poles (mature)", "Machete or cutting tool", "Sandpaper (various grits)", "Abaca rope or rattan ties", "Wood sealant or varnish"]
+    };
+
+    const defaultVideoByMaterial = {
+        1: "https://www.youtube.com/embed/SCU9SwNEe_s",
+        2: "https://www.youtube.com/embed/AhAgieKdtXo",
+        3: "https://www.youtube.com/embed/6d38UOKcBiY",
+        4: "https://www.youtube.com/embed/Mfqt3pPqswU"
+    };
+
+    const satelliteLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps', maxZoom: 20, minZoom: 8 });
+    const streetLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps', maxZoom: 20, minZoom: 8 });
+
+    function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+
+    function getYouTubeEmbedUrl(url) {
+        if (!url) return null;
+        url = String(url).trim();
+        if (url.includes('/embed/')) { const base = url.split('?')[0]; return base + '?rel=0&modestbranding=1&playsinline=1'; }
+        let videoId = null;
+        if (url.includes('youtube.com/watch')) { const match = url.match(/[?&]v=([^&]+)/); if (match) videoId = match[1]; }
+        else if (url.includes('youtu.be/')) { videoId = url.split('youtu.be/')[1]?.split(/[?&#]/)[0]; }
+        else if (url.includes('/shorts/')) { videoId = url.split('/shorts/')[1]?.split(/[?&#]/)[0]; }
+        else if (url.includes('/v/')) { videoId = url.split('/v/')[1]?.split(/[?&#]/)[0]; }
+        else if (/^[a-zA-Z0-9_-]{11}$/.test(url)) { videoId = url; }
+        if (!videoId) return null;
+        return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1`;
+    }
+
+    function getSavedCrafts() { try { return JSON.parse(localStorage.getItem('savedCrafts') || '[]'); } catch { return []; } }
+    function isCraftSaved(id) { return getSavedCrafts().includes(Number(id)); }
+
+    function toggleSaveCraftModal() {
+        if (!currentCraftId) return;
+        const btn = document.getElementById('saveCraftBtn');
+        let saved = getSavedCrafts();
+        const id = Number(currentCraftId);
+        const idx = saved.indexOf(id);
+        const wasSaved = idx !== -1;
+        if (wasSaved) saved.splice(idx, 1); else saved.push(id);
+        localStorage.setItem('savedCrafts', JSON.stringify(saved));
+        btn.classList.toggle('saved', !wasSaved);
+        btn.querySelector('span').innerText = !wasSaved ? 'Saved' : 'Save';
+        showToast(wasSaved ? '💔 Removed from saved' : '❤️ Saved to favorites');
+    }
+
+    async function shareCurrentCraft() {
+        if (!currentCraftId) return;
+        const craft = craftsData.find(c => Number(c.id) === Number(currentCraftId));
+        if (!craft) return;
+        const url = window.location.origin + window.location.pathname + '?craft=' + currentCraftId;
+        if (navigator.share) {
+            try { await navigator.share({ title: craft.title + ' | Carles Handicrafts', text: `Check out "${craft.title}"!`, url }); } catch (err) {}
+        } else { copyToClipboard(url); }
+    }
+
+    function copyCraftLinkModal() {
+        if (!currentCraftId) return;
+        const url = window.location.origin + window.location.pathname + '?craft=' + currentCraftId;
+        copyToClipboard(url);
+    }
+
+    function copyToClipboard(text) {
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => showToast('🔗 Link copied')).catch(() => fallbackCopy(text)); }
+        else { fallbackCopy(text); }
+    }
+
+    function fallbackCopy(text) {
+        const input = document.createElement('input'); input.value = text;
+        document.body.appendChild(input); input.select(); document.execCommand('copy'); input.remove();
+        showToast('🔗 Link copied');
+    }
+
+    function printCraftDetails() {
+        if (!currentCraftId) return;
+        const craft = craftsData.find(c => Number(c.id) === Number(currentCraftId));
+        if (!craft) return;
+        const instructions = craftInstructions[currentCraftId] || craftInstructions[craft.material_id];
+        const steps = (instructions && instructions.steps) || genericStepsByMaterial[craft.material_id] || [];
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <!DOCTYPE html><html><head><title>${craft.title}</title>
+            <style>body{font-family:Arial,sans-serif;padding:30px;max-width:800px;margin:auto;color:#1a1a1a;}
+            h1{color:#2d5016;border-bottom:3px solid #2d5016;padding-bottom:12px;}
+            h3{color:#2d5016;margin-top:24px;}
+            .meta{background:#e9f5db;padding:12px;border-radius:8px;margin:16px 0;}
+            .step{padding:10px;border-left:3px solid #2d5016;margin-bottom:10px;background:#f9fbf5;border-radius:6px;}
+            img{max-width:100%;border-radius:8px;margin:10px 0;}</style></head><body>
+            <h1>${craft.title}</h1>
+            ${craft.main_image ? `<img src="${craft.main_image}" alt="${craft.title}">` : ''}
+            <div class="meta">
+                <p><strong>Material:</strong> ${craft.material_id ? ['','Pandan','Shells','Buri','Bamboo'][craft.material_id] : '—'}</p>
+                <p><strong>Artisan:</strong> ${craft.seller_name || '—'}</p>
+                <p><strong>Location:</strong> ${craft.seller_barangay || 'Carles, Iloilo'}</p>
+            </div>
+            <h3>Description</h3>
+            <p>${craft.description || 'No description'}</p>
+            ${craft.cultural_note ? `<h3>Cultural Heritage</h3><p>${craft.cultural_note}</p>` : ''}
+            ${steps.length ? `<h3>Step-by-Step Guide</h3>${steps.map((s,i) => `<div class="step"><strong>Step ${i+1}:</strong> ${s}</div>`).join('')}` : ''}
+            <p style="margin-top:30px;text-align:center;color:#888;font-size:12px;">Carles Handicraft System · #CarlesDaBest</p>
+            <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script>
+            </body></html>`);
+        win.document.close();
+    }
+
+    function contactSeller() {
+        const craft = craftsData.find(c => Number(c.id) === Number(currentCraftId));
+        if (!craft) return;
+        if (craft.seller_contact) {
+            const phone = craft.seller_contact.replace(/[^0-9+]/g, '');
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { window.location.href = `tel:${phone}`; }
+            else { copyToClipboard(craft.seller_contact); showToast(`📞 Contact: ${craft.seller_contact}`); }
+        } else { showToast('Contact info available through the LGU Tourism Office'); }
+    }
+
+    function toggleSection(headerEl) {
+        const section = headerEl.closest('.collapsible-section');
+        if (!section) return;
+        section.classList.toggle('open');
+    }
+
+    async function loadMaterials() {
+        try {
+            const res = await fetch(`${API_URL}/materials`);
+            if (!res.ok) throw new Error('Failed to load materials');
+            materialsData = await res.json();
+            renderMaterials();
+        } catch(e) {
+            console.error('Load materials error:', e);
+            document.getElementById('materialGrid').innerHTML = '<div style="text-align:center; padding:40px; color:#999;">Error loading materials.</div>';
+        }
+    }
+
+    function renderMaterials() {
+        const grid = document.getElementById('materialGrid');
+        if (!materialsData.length) { grid.innerHTML = '<div style="text-align:center; padding:40px;">No materials found.</div>'; return; }
+        grid.innerHTML = materialsData.map(m => `
+            <div class="material-card" onclick="selectMaterial(${m.id}, this)">
+                <img src="${m.image_url || 'https://via.placeholder.com/200'}" class="material-image" alt="${escapeHtml(m.name)}" onerror="this.src='https://via.placeholder.com/200'">
+                <div class="material-info">
+                    <div class="material-name">${escapeHtml(m.name)}</div>
+                    <div class="material-origin"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(m.origin || 'Carles, Iloilo')}</div>
+          ${m.sustainability ? `<div style="font-size: 11px; color: #666; margin-top: 4px;"><i class="fas fa-leaf"></i> ${escapeHtml(m.sustainability)}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function loadCrafts() {
+        try {
+            const res = await fetch(`${API_URL}/crafts`);
+            if (!res.ok) throw new Error('Failed');
+            craftsData = await res.json();
+            renderAllCrafts();
+            refreshStoreListUI(); // Add this line to refresh the map list
+        } catch(e) { console.error('Load crafts error:', e); }
+    }
+
+    function renderAllCrafts() {
+        const container = document.getElementById('allCrafts');
+        if (!craftsData.length) { container.innerHTML = '<div style="text-align:center; padding:40px;">No crafts found.</div>'; return; }
+        container.innerHTML = craftsData.map(c => buildCraftCard(c)).join('');
+    }
+
+    function buildCraftCard(c) {
+        return `<div class="craft-item" onclick="openCraftModal(${c.id})">
+            <img src="${c.main_image || 'https://via.placeholder.com/130'}" class="craft-image" alt="${escapeHtml(c.title)}" onerror="this.src='https://via.placeholder.com/130'">
+            <div class="craft-details">
+                <div class="craft-title">${escapeHtml(c.title)}</div>
+                <div class="craft-seller"><i class="fas fa-store"></i> ${escapeHtml(c.seller_name || 'Local Artisan')} | <i class="fas fa-map-marker-alt"></i> ${escapeHtml(c.seller_barangay || 'Carles')}</div>
+                <div class="craft-description">${escapeHtml((c.description || '').substring(0, 85))}</div>
+                <div class="cultural-tag"><i class="fas fa-leaf"></i> ${escapeHtml((c.cultural_note || 'Traditional craft').substring(0, 60))}</div>
+          <div class="craft-rating-preview" data-craft-rating="${c.id}">${buildCraftRatingPreview(c.id)}</div>
+            </div>
+        </div>`;
+    }
+
+    function buildCraftRatingPreview(craftId) {
+      if (!reviewsLoaded) return '<span>Loading ratings...</span>';
+      const reviews = reviewsData.filter(review => Number(review.craft_id) === Number(craftId));
+      if (!reviews.length) return '<span>No reviews yet</span>';
+      const average = reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length;
+      const roundedAverage = Math.round(average);
+      const reviewLabel = reviews.length === 1 ? 'review' : 'reviews';
+      return `<span class="craft-rating-stars" aria-label="${average.toFixed(1)} out of 5 stars">${'★'.repeat(roundedAverage)}${'☆'.repeat(5 - roundedAverage)}</span><span class="craft-rating-score">${average.toFixed(1)}</span><span>(${reviews.length} ${reviewLabel})</span>`;
+    }
+
+    function updateCraftRatingPreviews() {
+      document.querySelectorAll('.craft-rating-preview[data-craft-rating]').forEach(preview => {
+        preview.innerHTML = buildCraftRatingPreview(preview.dataset.craftRating);
+      });
+    }
+
+    function selectMaterial(id, element) {
+        document.querySelectorAll('.material-card').forEach(c => c.classList.remove('selected'));
+        if (element) element.classList.add('selected');
+        if (!craftsData || craftsData.length === 0) {
+            document.getElementById('materialDetail').style.display = 'block';
+            document.getElementById('materialCrafts').innerHTML = '<p style="text-align:center;color:#999;padding:20px;">Loading crafts...</p>';
+            loadCrafts().then(() => selectMaterial(id, element));
+            return;
+        }
+        const filtered = craftsData.filter(c => c.material_id === id);
+        document.getElementById('materialDetail').style.display = 'block';
+        document.getElementById('materialCrafts').innerHTML = filtered.length
+            ? filtered.map(c => buildCraftCard(c)).join('')
+            : '<p style="text-align:center;color:#999;padding:20px;">No crafts found for this material.</p>';
+        const material = materialsData.find(m => m.id === id);
+        const suggestions = craftsData.filter(c => c.material_id !== id).slice(0, 3);
+        const suggestionBox = document.getElementById('suggestionBox');
+        if (suggestions.length > 0 && material) {
+            suggestionBox.innerHTML = `
+                <h3><i class="fas fa-lightbulb"></i> You might also like... (Based on your interest in ${escapeHtml(material.name)})</h3>
+                <div class="suggestion-items">
+                    ${suggestions.map(s => `<div class="suggestion-chip" onclick="openCraftModal(${s.id})"><i class="fas fa-hand-peace"></i> ${escapeHtml(s.title)}</div>`).join('')}
+                </div>`;
+        } else { suggestionBox.innerHTML = ''; }
+        document.getElementById('materialDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openCraftModal(id) {
+        const craft = craftsData.find(c => Number(c.id) === Number(id));
+        if (!craft) return;
+        currentCraftId = id;
+        craftRating = 0;
+
+        document.getElementById('modalMainImage').src = craft.main_image || 'https://via.placeholder.com/800x400';
+        document.getElementById('modalMainImage').alt = craft.title;
+        document.getElementById('modalTitle').innerText = craft.title;
+
+        const bgEl = document.getElementById('modalMainImageBg');
+        if (bgEl) bgEl.style.backgroundImage = `url(${craft.main_image || ''})`;
+
+        const materialNames = { 1: 'Pandan', 2: 'Shells', 3: 'Buri', 4: 'Bamboo' };
+        const matName = materialNames[craft.material_id] || 'Craft';
+        document.getElementById('modalMaterialName').innerText = matName;
+
+        const sellerMeta = [];
+        if (craft.seller_name) sellerMeta.push(`<span><i class="fas fa-store"></i> ${escapeHtml(craft.seller_name)}</span>`);
+        if (craft.seller_barangay) sellerMeta.push(`<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(craft.seller_barangay)}</span>`);
+        document.getElementById('modalHeroMeta').innerHTML = sellerMeta.join('');
+
+        const difficultyMap = { 1: 'Intermediate', 2: 'Beginner', 3: 'Intermediate', 4: 'Advanced' };
+        const timeMap = { 1: '4-6 hours', 2: '1-2 hours', 3: '6-8 hours', 4: '8-12 hours' };
+        const priceMap = { 1: '₱300 - ₱800', 2: '₱50 - ₱250', 3: '₱400 - ₱1,200', 4: '₱500 - ₱1,500' };
+        const sizeMap = { 1: 'Medium', 2: 'Small', 3: 'Large', 4: 'Variable' };
+
+        document.getElementById('craftDifficulty').innerText = craft.difficulty || difficultyMap[craft.material_id] || 'Intermediate';
+        document.getElementById('craftTime').innerText = craft.time_to_make || timeMap[craft.material_id] || '3-5 hours';
+        document.getElementById('craftPrice').innerText = craft.price_range || priceMap[craft.material_id] || '₱200 - ₱600';
+        document.getElementById('craftSize').innerText = craft.size || sizeMap[craft.material_id] || 'Medium';
+
+        document.getElementById('modalDescription').innerHTML = `
+            <p>${escapeHtml(craft.description || 'No description available for this craft.')}</p>
+            ${craft.cultural_note ? `<div class="cultural-note"><strong><i class="fas fa-book-open"></i> Cultural Heritage:</strong> ${escapeHtml(craft.cultural_note)}</div>` : ''}
+        `;
+
+        let materials = craft.materials_needed;
+        if (typeof materials === 'string') {
+            try { materials = JSON.parse(materials); } catch { materials = materials.split(',').map(s => s.trim()).filter(Boolean); }
+        }
+        if (!Array.isArray(materials) || !materials.length) {
+            materials = genericMaterialsByMaterial[craft.material_id] || ['Local materials from Carles', 'Basic craft tools'];
+        }
+        document.getElementById('materialsChecklist').innerHTML = materials.map(m =>
+            `<div class="material-check-item"><i class="fas fa-check"></i> ${escapeHtml(m)}</div>`
+        ).join('');
+        document.getElementById('materialsCount').innerText = materials.length;
+
+        if (craft.seller_name) {
+            const initials = craft.seller_name.trim().split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('sellerAvatar').innerText = initials;
+            document.getElementById('sellerNameText').innerText = craft.seller_name;
+            document.getElementById('sellerContactRow').innerHTML = craft.seller_contact
+                ? `<i class="fas fa-phone"></i> ${escapeHtml(craft.seller_contact)}`
+                : `<i class="fas fa-info-circle"></i> Contact via LGU Tourism Office`;
+            document.getElementById('sellerLocationRow').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${escapeHtml(craft.seller_barangay || 'Carles, Iloilo')}`;
+            document.getElementById('sellerCollapsible').style.display = 'block';
+        } else {
+            document.getElementById('sellerCollapsible').style.display = 'none';
+        }
+
+        const material = materialsData.find(m => m.id === craft.material_id);
+        document.getElementById('materialLocations').innerHTML = `
+            <span class="location-tag"><i class="fas fa-map-pin"></i> ${escapeHtml(material?.origin || 'Carles, Iloilo')}</span>
+        `;
+
+        const instructions = craftInstructions[id] || craftInstructions[craft.material_id];
+        const rawVideoUrl = craft.video_url || craft.youtube_url
+            || (instructions && instructions.videoUrl)
+            || defaultVideoByMaterial[craft.material_id]
+            || null;
+        const embedUrl = getYouTubeEmbedUrl(rawVideoUrl);
+
+        const ytFrame = document.getElementById('youtubeFrame');
+        const videoWrap = document.getElementById('videoFrameWrap');
+        const videoContainer = document.getElementById('videoTutorialContainer');
+
+        const oldMsg = videoContainer.querySelector('.video-no-tutorial');
+        if (oldMsg) oldMsg.remove();
+
+        if (embedUrl) {
+            ytFrame.src = embedUrl;
+            ytFrame.style.display = 'block';
+            videoWrap.style.display = 'block';
+        } else {
+            ytFrame.src = '';
+            ytFrame.style.display = 'none';
+            videoWrap.style.display = 'none';
+            const msg = document.createElement('div');
+            msg.className = 'video-no-tutorial';
+            msg.innerHTML = `<i class="fas fa-video-slash"></i><p style="font-weight:600;margin:8px 0 4px;">No video tutorial yet</p><p style="font-size:0.8rem;opacity:0.75;">Our team is working on adding one</p>`;
+            videoContainer.appendChild(msg);
+        }
+
+        let steps = (instructions && instructions.steps) || craft.steps || genericStepsByMaterial[craft.material_id];
+        if (typeof steps === 'string') {
+            try { steps = JSON.parse(steps); } catch { steps = steps.split('\n').map(s => s.trim()).filter(Boolean); }
+        }
+        if (!Array.isArray(steps) || !steps.length) {
+            steps = ['Step-by-step instructions will be added soon. Contact the artisan for a personal tutorial.'];
+        }
+        document.getElementById('stepInstructions').innerHTML = steps.map((step, idx) => `
+            <div class="step-item">
+                <div class="step-number">${idx + 1}</div>
+                <div class="step-text">${escapeHtml(step)}</div>
+            </div>
+        `).join('');
+        document.getElementById('stepsCount').innerText = steps.length;
+
+        currentGallery = (craft.gallery_images && craft.gallery_images.length) ? craft.gallery_images : [craft.main_image];
+        document.getElementById('galleryCount').innerText = currentGallery.length;
+        document.getElementById('photoGalleryThumbs').innerHTML = currentGallery.map((img, idx) =>
+            `<img src="${img}" class="gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="openFullscreen(${idx})" alt="Gallery ${idx + 1}">`
+        ).join('');
+
+        document.getElementById('craftReviewerName').value = '';
+        document.getElementById('craftReviewComment').value = '';
+        document.getElementById('craftAnonymous').checked = false;
+        
+        const nameInput = document.getElementById('craftReviewerName');
+        nameInput.style.display = 'block';
+        nameInput.disabled = false;
+
+        document.getElementById('charCount').innerText = '0 / 500 characters';
+        
+        document.getElementById('reviewImageFile').value = '';
+        document.getElementById('reviewVideoFile').value = '';
+        document.getElementById('imageUploadBox').classList.remove('has-file');
+        document.getElementById('videoUploadBox').classList.remove('has-file');
+        document.getElementById('imageFileName').style.display = 'none';
+        document.getElementById('videoFileName').style.display = 'none';
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('imagePreview').src = '';
+
+        document.querySelectorAll('#craftRatingStars .star').forEach(s => {
+            s.classList.remove('active');
+            s.style.color = '#ddd';
+        });
+
+        const saveBtn = document.getElementById('saveCraftBtn');
+        const isSaved = getSavedCrafts().includes(Number(id));
+        if (saveBtn) {
+            saveBtn.classList.toggle('saved', isSaved);
+            saveBtn.querySelector('span').innerText = isSaved ? 'Saved' : 'Save';
+        }
+
+        loadCraftReviews(id);
+        renderRelatedCrafts(craft);
+
+        document.getElementById('craftModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    async function loadCraftReviews(craftId) {
+        try {
+            const res = await fetch(`${API_URL}/reviews`);
+            if (!res.ok) throw new Error('Failed');
+            const data = await res.json();
+            const allReviews = data.reviews || [];
+            const craftReviews = allReviews.filter(r => Number(r.craft_id) === Number(craftId));
+            const avg = craftReviews.length ? craftReviews.reduce((s, r) => s + r.rating, 0) / craftReviews.length : 0;
+
+            document.getElementById('craftAvgNum').innerText = avg.toFixed(1);
+            document.getElementById('craftAvgStars').innerHTML = '★'.repeat(Math.round(avg)) + '<span style="color:#ddd;">' + '★'.repeat(5 - Math.round(avg)) + '</span>';
+            document.getElementById('craftReviewCount').innerText = `${craftReviews.length} review${craftReviews.length === 1 ? '' : 's'}`;
+            document.getElementById('reviewsCountHeader').innerText = craftReviews.length;
+
+            const ratingBadge = document.getElementById('modalRatingBadge');
+            if (craftReviews.length > 0) {
+                document.getElementById('modalRatingValue').innerText = avg.toFixed(1);
+                ratingBadge.style.display = 'inline-flex';
+            } else {
+                ratingBadge.style.display = 'none';
+            }
+
+            const breakdown = document.getElementById('ratingBreakdown');
+            const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+            craftReviews.forEach(r => { if (counts[r.rating] !== undefined) counts[r.rating]++; });
+            const total = craftReviews.length || 1;
+            breakdown.innerHTML = [5, 4, 3, 2, 1].map(star => {
+                const pct = (counts[star] / total) * 100;
+                return `
+                    <div class="rating-bar-row">
+                        <span class="rating-bar-label">${star}★</span>
+                        <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
+                        <span class="rating-bar-count">${counts[star]}</span>
+                    </div>`;
+            }).join('');
+
+            const list = document.getElementById('craftReviewsList');
+            if (craftReviews.length === 0) {
+                list.innerHTML = '<p class="reviews-empty"><i class="far fa-comment-dots"></i><br>No reviews yet. Be the first to share your experience!</p>';
+            } else {
+                list.innerHTML = craftReviews.map(r => {
+                    const initials = (r.reviewer_name || 'A').trim().split(' ').map(w => w[0] || '').join('').substring(0, 2).toUpperCase();
+                    
+                    let mediaHtml = '';
+                    if (r.review_image) {
+                        mediaHtml += `<div style="margin-top: 8px;"><img src="${r.review_image}" style="max-height: 120px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer;" onclick="window.open('${r.review_image}', '_blank')"></div>`;
+                    }
+                    if (r.review_video) {
+                        mediaHtml += `<div style="margin-top: 8px;"><video src="${r.review_video}" controls style="max-height: 150px; border-radius: 8px; border: 1px solid #ddd; max-width: 100%;"></video></div>`;
+                    }
+
+                    return `
+                        <div class="review-card-enhanced">
+                            <div class="review-card-head">
+                                <div class="review-avatar">${initials}</div>
+                                <div class="review-meta-info">
+                                    <div class="review-author">${escapeHtml(r.reviewer_name)}</div>
+                                    <div class="review-stars-date">
+                                        <span class="stars">${'★'.repeat(r.rating)}<span style="color:#ddd;">${'★'.repeat(5 - r.rating)}</span></span>
+                                        <span>${new Date(r.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-body">${escapeHtml(r.comment)}</div>
+                            ${mediaHtml}
+                            ${r.admin_reply ? `
+                              <div class="admin-reply">
+                                <div class="admin-reply-header"><i class="fas fa-shield-alt"></i> Official Reply</div>
+                                <div class="admin-reply-body">${escapeHtml(r.admin_reply)}</div>
+                                ${r.replied_at ? `<div class="admin-reply-date">${new Date(r.replied_at).toLocaleDateString()}</div>` : ''}
+                              </div>
+                            ` : ''}
+                        </div>`;
+                }).join('');
+            }
+        } catch(e) { console.error('Load craft reviews error:', e); }
+    }
+
+    function previewFile(type) {
+        if (type === 'image') {
+            const file = document.getElementById('reviewImageFile').files[0];
+            const box = document.getElementById('imageUploadBox');
+            const nameDisplay = document.getElementById('imageFileName');
+            const preview = document.getElementById('imagePreview');
+            
+            if (file) {
+                box.classList.add('has-file');
+                nameDisplay.textContent = file.name.length > 15 ? file.name.substring(0, 12) + '...' : file.name;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                box.classList.remove('has-file');
+                preview.style.display = 'none';
+            }
+        } else if (type === 'video') {
+            const file = document.getElementById('reviewVideoFile').files[0];
+            const box = document.getElementById('videoUploadBox');
+            const nameDisplay = document.getElementById('videoFileName');
+            
+            if (file) {
+                box.classList.add('has-file');
+                nameDisplay.textContent = file.name.length > 15 ? file.name.substring(0, 12) + '...' : file.name;
+            } else {
+                box.classList.remove('has-file');
+            }
+        }
+    }
+
+    function toggleAnonymous() {
+        const isAnon = document.getElementById('craftAnonymous').checked;
+        const nameInput = document.getElementById('craftReviewerName');
+        
+        if (isAnon) {
+            nameInput.value = 'Anonymous Visitor'; 
+            nameInput.readOnly = true;
+            nameInput.style.background = '#f0f0f0';
+            nameInput.style.cursor = 'not-allowed';
+        } else {
+            nameInput.value = '';
+            nameInput.readOnly = false;
+            nameInput.style.background = 'white';
+            nameInput.style.cursor = 'text';
+        }
+    }
+
+    function updateCharCount() {
+        const textarea = document.getElementById('craftReviewComment');
+        const counter = document.getElementById('charCount');
+        if (textarea && counter) counter.innerText = `${textarea.value.length} / 500 characters`;
+    }
+
+    async function submitCraftReview() {
+        const isAnonymous = document.getElementById('craftAnonymous').checked;
+        const comment = document.getElementById('craftReviewComment').value.trim();
+        const imageFile = document.getElementById('reviewImageFile').files[0];
+        const videoFile = document.getElementById('reviewVideoFile').files[0];
+
+        let name = "";
+        if (isAnonymous) {
+            name = "Anonymous Visitor";
+        } else {
+            name = document.getElementById('craftReviewerName').value.trim();
+            if (!name) {
+                alert('Please enter your name or check "Post my review anonymously"');
+                return;
+            }
+        }
+        
+        if (!comment) { alert('Please write a comment'); return; }
+        if (comment.length > 500) { alert('Review is too long (max 500 chars).'); return; }
+        if (craftRating === 0) { alert('Please select a star rating'); return; }
+        if (!currentCraftId) { alert('No craft selected'); return; }
+
+        const formData = new FormData();
+        formData.append('craft_id', currentCraftId);
+        formData.append('reviewer_name', name);
+        formData.append('rating', craftRating);
+        formData.append('comment', comment);
+        
+        if (imageFile) formData.append('review_image', imageFile);
+        if (videoFile) formData.append('review_video', videoFile);
+
+        try {
+            const res = await fetch(`${API_URL}/reviews`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert('✅ Review submitted successfully!');
+                
+                document.getElementById('craftReviewerName').value = '';
+                document.getElementById('craftReviewComment').value = '';
+                document.getElementById('craftAnonymous').checked = false;
+                document.getElementById('reviewImageFile').value = '';
+                document.getElementById('reviewVideoFile').value = '';
+                document.getElementById('charCount').innerText = '0 / 500 characters';
+                
+                const nameInput = document.getElementById('craftReviewerName');
+                nameInput.readOnly = false;
+                nameInput.style.background = 'white';
+                nameInput.style.cursor = 'text';
+
+                document.querySelectorAll('#craftRatingStars .star').forEach(s => s.classList.remove('active'));
+                craftRating = 0;
+                
+                document.getElementById('imageUploadBox').classList.remove('has-file');
+                document.getElementById('videoUploadBox').classList.remove('has-file');
+                document.getElementById('imageFileName').style.display = 'none';
+                document.getElementById('videoFileName').style.display = 'none';
+                document.getElementById('imagePreview').style.display = 'none';
+                document.getElementById('imagePreview').src = '';
+
+                loadCraftReviews(currentCraftId);
+                loadReviews();
+            } else { 
+                alert('❌ ' + (data.error || 'Failed')); 
+            }
+        } catch(e) { 
+            alert('❌ Connection error'); 
+        }
+    }
+
+    function renderRelatedCrafts(craft) {
+        const related = craftsData.filter(c => c.id !== craft.id && c.material_id === craft.material_id).slice(0, 4);
+        const fallback = craftsData.filter(c => c.id !== craft.id).slice(0, 4);
+        const list = related.length >= 2 ? related : fallback;
+        const section = document.getElementById('relatedCraftsSection');
+        if (!list.length) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        document.getElementById('relatedCrafts').innerHTML = list.map(c => `
+            <div class="related-craft-card" onclick="openCraftModal(${c.id})">
+                <img src="${c.main_image || 'https://via.placeholder.com/150'}" alt="${escapeHtml(c.title)}" onerror="this.src='https://via.placeholder.com/150'">
+                <div class="info">
+                    <div class="name">${escapeHtml(c.title)}</div>
+                    <div class="meta"><i class="fas fa-store"></i> ${escapeHtml(c.seller_name || 'Local Artisan')}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openFullscreen(index) {
+        currentGalleryIndex = index;
+        document.getElementById('fullscreenImage').src = currentGallery[currentGalleryIndex];
+        document.getElementById('imageCounter').innerText = `${currentGalleryIndex + 1} / ${currentGallery.length}`;
+        document.getElementById('fullscreenViewer').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeFullscreen() { document.getElementById('fullscreenViewer').style.display = 'none'; document.body.style.overflow = ''; }
+    function prevImage() { currentGalleryIndex = currentGalleryIndex > 0 ? currentGalleryIndex - 1 : currentGallery.length - 1; document.getElementById('fullscreenImage').src = currentGallery[currentGalleryIndex]; document.getElementById('imageCounter').innerText = `${currentGalleryIndex + 1} / ${currentGallery.length}`; }
+    function nextImage() { currentGalleryIndex = currentGalleryIndex < currentGallery.length - 1 ? currentGalleryIndex + 1 : 0; document.getElementById('fullscreenImage').src = currentGallery[currentGalleryIndex]; document.getElementById('imageCounter').innerText = `${currentGalleryIndex + 1} / ${currentGallery.length}`; }
+
+    function closeCraftModal() {
+        document.getElementById('craftModal').style.display = 'none';
+        document.body.style.overflow = '';
+        const frame = document.getElementById('youtubeFrame');
+        if (frame) frame.src = '';
+        currentCraftId = null;
+    }
+
+    function viewOnMap() {
+        const craft = craftsData.find(c => Number(c.id) === Number(currentCraftId));
+        if (!craft) return;
+        const materialId = craft.material_id;
+        closeCraftModal();
+        showSection('map');
+        setTimeout(() => {
+            if (map && materialId) {
+                const locMap = { 1: [11.539417, 123.139444], 2: [11.634583, 123.344750], 3: [11.562083, 123.158417], 4: [11.526556, 123.107639] };
+                const loc = locMap[materialId];
+                if (loc) { map.flyTo(loc, 15); L.popup().setLatLng(loc).setContent('<b>📍 Material Source Location</b>').openOn(map); }
+            }
+        }, 200);
+    }
+
+    function showSection(section) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        if (section === 'materials') {
+            document.getElementById('tabMaterials').classList.add('active');
+            document.getElementById('materialsSection').classList.add('active');
+        } else if (section === 'crafts') {
+            document.getElementById('tabCrafts').classList.add('active');
+            document.getElementById('craftsSection').classList.add('active');
+            renderAllCrafts();
+        } else if (section === 'map') {
+            document.getElementById('tabMap').classList.add('active');
+            document.getElementById('mapSection').classList.add('active');
+            setTimeout(() => map?.invalidateSize(), 100);
+        } else if (section === 'reviews') {
+            document.getElementById('tabReviews').classList.add('active');
+            document.getElementById('reviewsSection').classList.add('active');
+            loadReviews();
+        } else if (section === 'about') {
+            document.getElementById('tabAbout').classList.add('active');
+            document.getElementById('aboutSection').classList.add('active');
+        }
+        if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    async function loadReviews() {
+        try {
+            const res = await fetch(`${API_URL}/reviews`);
+            if (!res.ok) throw new Error('Failed');
+            const data = await res.json();
+            reviewsData = data.reviews || [];
+            reviewsLoaded = true;
+            updateCraftRatingPreviews();
+            const avg = Number(data.stats?.average_rating) || 0;
+            const total = Number(data.stats?.total_reviews) || 0;
+            document.getElementById('avgRating').innerText = avg.toFixed(1);
+            document.getElementById('avgStars').innerHTML = '★'.repeat(Math.floor(avg)) + '☆'.repeat(5 - Math.floor(avg));
+            document.getElementById('totalReviews').innerText = `${total} reviews`;
+            const reviewsList = document.getElementById('reviewsList');
+            if (data.reviews && data.reviews.length > 0) {
+                reviewsList.innerHTML = data.reviews.map(r => {
+                    const craft = craftsData.find(c => Number(c.id) === Number(r.craft_id));
+                    
+                    let mediaHtml = '';
+                    if (r.review_image) {
+                        mediaHtml += `<div style="margin-top: 8px;"><img src="${r.review_image}" style="max-height: 120px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer;" onclick="window.open('${r.review_image}', '_blank')"></div>`;
+                    }
+                    if (r.review_video) {
+                        mediaHtml += `<div style="margin-top: 8px;"><video src="${r.review_video}" controls style="max-height: 150px; border-radius: 8px; border: 1px solid #ddd; max-width: 100%;"></video></div>`;
+                    }
+
+                    return `<div class="review-item">
+                        <div class="review-header">
+                            <span class="reviewer-name"><i class="fas fa-user"></i> ${escapeHtml(r.reviewer_name)}</span>
+                            <span class="review-rating">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                            <span class="review-date">${new Date(r.created_at).toLocaleDateString()}</span>
+                        </div>
+                        ${craft ? `<div style="font-size:11px;color:#006994;font-weight:600;margin-bottom:4px;"><i class="fas fa-hands"></i> Reviewed: ${escapeHtml(craft.title)}</div>` : ''}
+                        <div class="review-comment">"${escapeHtml(r.comment)}"</div>
+                        ${mediaHtml}
+                        ${r.admin_reply ? `
+                          <div class="admin-reply">
+                            <div class="admin-reply-header"><i class="fas fa-shield-alt"></i> Official Reply</div>
+                            <div class="admin-reply-body">${escapeHtml(r.admin_reply)}</div>
+                            ${r.replied_at ? `<div class="admin-reply-date">${new Date(r.replied_at).toLocaleDateString()}</div>` : ''}
+                          </div>
+                        ` : ''}
+                    </div>`;
+                }).join('');
+            } else {
+                reviewsList.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">No reviews yet.</p>';
+            }
+        } catch(e) { console.error(e); reviewsLoaded = true; updateCraftRatingPreviews(); }
+    }
+
+    function initCraftStarRating() {
+        document.querySelectorAll('#craftRatingStars .star').forEach(star => {
+            star.addEventListener('click', function() {
+                craftRating = parseInt(this.dataset.rating);
+                document.querySelectorAll('#craftRatingStars .star').forEach((s, idx) => {
+                    if (idx < craftRating) s.classList.add('active'); else s.classList.remove('active');
+                });
+            });
+            star.addEventListener('mouseenter', function() {
+                const r = parseInt(this.dataset.rating);
+                document.querySelectorAll('#craftRatingStars .star').forEach((s, idx) => {
+                    s.style.color = idx < r ? '#ffc107' : '#ddd';
+                });
+            });
+            star.addEventListener('mouseleave', function() {
+                document.querySelectorAll('#craftRatingStars .star').forEach((s, idx) => {
+                    s.style.color = idx < craftRating ? '#ffc107' : '#ddd';
+                });
+            });
+        });
+    }
+
+    // ============================================================
+async function startDirections(destLat, destLng, destName) {
+    destLat = parseFloat(destLat);
+    destLng = parseFloat(destLng);
+    if (!Number.isFinite(destLat) || !Number.isFinite(destLng)) {
+        showToast('❌ Invalid destination coordinates');
+        return;
+    }
+
+    showToast('📡 Getting your location...');
+
+    let origin;
+    try {
+        origin = await getUserLocation();
+    } catch (e) {
+        showToast('❌ ' + e.message + '. Please enable GPS.');
+        return;
+    }
+
+    if (typeof L.Routing === 'undefined') {
+        showToast('❌ Routing plugin failed to load. Check your internet connection.');
+        return;
+    }
+
+    clearRoute();
+
+    const panel = ensureRoutePanel();
+    panel.classList.add('active');
+    document.getElementById('routeSummary').innerHTML =
+        `<div class="route-stat"><i class="fas fa-spinner fa-spin"></i> Calculating route...</div>`;
+    document.getElementById('routeSteps').innerHTML = '';
+
+    routingControl = L.Routing.control({
+        waypoints: [
+            L.latLng(origin.lat, origin.lng),
+            L.latLng(destLat, destLng)
+        ],
+router: L.Routing.osrmv1({
+    serviceUrl: 'https://routing.openstreetmap.de/routed-car/route/v1'
+}),
+        routeWhileDragging: false,
+        addWaypoints: false,
+        draggableWaypoints: false,
+        fitSelectedRoutes: true,
+        show: false,
+        lineOptions: {
+            styles: [
+                { color: '#ffffff', opacity: 0.9, weight: 8 },
+                { color: '#006994', opacity: 1, weight: 5, dashArray: '1,0' }
+            ],
+            addWaypoints: false,
+            extendToWaypoints: true,
+            missingRouteTolerance: 0
+        },
+        createMarker: function(i, wp, n) {
+            if (i === 0) {
+                return L.marker(wp.latLng, {
+                    icon: L.divIcon({
+                        html: `<div style="width:34px;height:34px;border-radius:50%;background:#2d5016;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;"><i class="fas fa-location-arrow"></i></div>`,
+                        iconSize: [34, 34], iconAnchor: [17, 17], className: ''
+                    })
+                }).bindPopup('<b>Your location</b>');
+            }
+            return L.marker(wp.latLng, {
+                icon: L.divIcon({
+                    html: `<div style="width:38px;height:46px;position:relative;">
+                            <div style="width:38px;height:38px;border-radius:50%;background:#c0392b;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:15px;"><i class="fas fa-flag-checkered"></i></div>
+                            <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #c0392b;"></div>
+                          </div>`,
+                    iconSize: [38, 46], iconAnchor: [19, 46], className: ''
+                })
+            }).bindPopup(`<b>${escapeHtml(destName)}</b>`);
+        }
+    }).addTo(map);
+
+    routingControl.on('routesfound', function(e) {
+        const route = e.routes[0];
+        if (!route) return;
+
+        const distanceKm = (route.summary.totalDistance / 1000);
+        const baseTimeMin = Math.round(route.summary.totalTime / 60);
+
+        // ---- MIN/MAX ESTIMATES (traffic + road condition buffer) ----
+        const minTimeMin = Math.max(1, Math.round(baseTimeMin * 0.85));
+        const maxTimeMin = Math.round(baseTimeMin * 1.35);
+        const minDistKm = distanceKm * 0.98;
+        const maxDistKm = distanceKm * 1.08;
+
+        const timeLabel = (m) => m >= 60
+            ? `${Math.floor(m / 60)} hr ${m % 60} min`
+            : `${m} min`;
+
+        // ---- ETA (arrival clock time) ----
+        const now = new Date();
+        const etaMin = new Date(now.getTime() + minTimeMin * 60000);
+        const etaMax = new Date(now.getTime() + maxTimeMin * 60000);
+        const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // ---- SUMMARY WITH RANGE + ETA ----
+        document.getElementById('routeSummary').innerHTML = `
+            <div class="route-stat"><i class="fas fa-road"></i> ${minDistKm.toFixed(1)}–${maxDistKm.toFixed(1)} km</div>
+            <div class="route-stat"><i class="fas fa-clock"></i> ${timeLabel(minTimeMin)} – ${timeLabel(maxTimeMin)}</div>
+            <div class="route-stat"><i class="fas fa-flag-checkered"></i> ETA ${fmtTime(etaMin)} – ${fmtTime(etaMax)}</div>
+        `;
+
+        // ---- STEPS WITH SEQUENCE NUMBERS + COMPASS ----
+        const stepsHtml = route.instructions.map((inst, idx) => {
+            const icon = getDirectionIcon(inst.type);
+            const dist = inst.distance >= 1000
+                ? `${(inst.distance / 1000).toFixed(1)} km`
+                : `${Math.round(inst.distance)} m`;
+
+            // Compute compass bearing for this step
+            let compass = '';
+            let compassIcon = 'fa-location-arrow';
+            if (inst.type !== 10 /* arrival */) {
+                const bearing = getStepBearing(route, idx);
+                compass = bearingToCompass(bearing);
+                compassIcon = 'fa-compass';
+            }
+
+            const isArrival = inst.type === 10;
+
+            return `
+                <div class="route-step ${isArrival ? 'route-step-arrival' : ''}">
+                    <div class="step-sequence">${isArrival ? '<i class="fas fa-flag-checkered"></i>' : (idx + 1)}</div>
+                    <div class="step-icon"><i class="fas ${icon}"></i></div>
+                    <div class="step-body">
+                        <div class="step-text">${escapeHtml(inst.text || 'Continue')}</div>
+                        <div class="step-meta">
+                            ${compass ? `<span class="step-compass"><i class="fas ${compassIcon}"></i> Head ${compass}</span>` : ''}
+                            <span class="step-dist">${dist}</span>
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+
+        document.getElementById('routeSteps').innerHTML = stepsHtml;
+
+        // ---- Numbered markers on the route line ----
+        addStepNumberMarkers(route);
+
+        showToast(`🗺️ Route ready — ${distanceKm.toFixed(1)} km`);
+    });
+
+    routingControl.on('routingerror', function(e) {
+        console.error('Routing error:', e);
+        document.getElementById('routeSummary').innerHTML =
+            `<div class="route-stat" style="color:#c0392b;"><i class="fas fa-exclamation-triangle"></i> Could not calculate route</div>`;
+        showToast('❌ Routing failed. Try again or check your connection.');
+    });
+}
+    // ============================================================
+    // MISSING HELPER FUNCTIONS FOR DIRECTIONS
+    // ============================================================
+    function ensureRoutePanel() {
+        let panel = document.getElementById('routePanel');
+        if (panel) return panel;
+
+        panel = document.createElement('div');
+        panel.id = 'routePanel';
+        panel.className = 'route-panel';
+        panel.innerHTML = `
+            <div class="route-panel-header">
+                <span><i class="fas fa-route"></i> Directions</span>
+                <button class="route-panel-close" onclick="closeDirections()" title="Close">&times;</button>
+            </div>
+            <div class="route-summary" id="routeSummary"></div>
+            <div class="route-steps" id="routeSteps"></div>
+        `;
+
+        const mapEl = document.getElementById('map');
+        mapEl.style.position = 'relative';
+        mapEl.appendChild(panel);
+        return panel;
+    }
+
+    async function getUserLocation() {
+        if (userLocationCache) return userLocationCache;
+
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) {
+                reject(new Error('Geolocation not supported by this browser'));
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    userLocationCache = {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    };
+                    resolve(userLocationCache);
+                },
+                (err) => reject(new Error('Location access denied or unavailable')),
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+            );
+        });
+    }
+
+    function getStepBearing(route, stepIndex) {
+        try {
+            const coords = route.coordinates;
+            const inst = route.instructions[stepIndex];
+            if (!coords || !inst || stepIndex >= route.instructions.length - 1) return null;
+
+            const startIdx = inst.index || 0;
+            const nextInst = route.instructions[stepIndex + 1];
+            const endIdx = nextInst && nextInst.index ? nextInst.index : coords.length - 1;
+
+            const a = coords[Math.min(startIdx, coords.length - 1)];
+            const b = coords[Math.min(endIdx, coords.length - 1)];
+            if (!a || !b) return null;
+
+            return calculateBearing(a.lat, a.lng, b.lat, b.lng);
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function calculateBearing(lat1, lng1, lat2, lng2) {
+        const toRad = (d) => d * Math.PI / 180;
+        const toDeg = (r) => r * 180 / Math.PI;
+        const φ1 = toRad(lat1);
+        const φ2 = toRad(lat2);
+        const Δλ = toRad(lng2 - lng1);
+        const y = Math.sin(Δλ) * Math.cos(φ2);
+        const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+        const θ = Math.atan2(y, x);
+        return (toDeg(θ) + 360) % 360;
+    }
+
+    function bearingToCompass(bearing) {
+        if (bearing == null || isNaN(bearing)) return '';
+        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        const idx = Math.round(bearing / 45) % 8;
+        return dirs[idx];
+    }
+
+    function addStepNumberMarkers(route) {
+        stepMarkers.forEach(m => { try { map.removeLayer(m); } catch(e) {} });
+        stepMarkers = [];
+
+        if (!route || !route.coordinates || !route.instructions) return;
+
+        route.instructions.forEach((inst, idx) => {
+            if (inst.type === 10) return;
+            const coord = route.coordinates[inst.index];
+            if (!coord) return;
+
+            const badge = L.marker([coord.lat, coord.lng], {
+                icon: L.divIcon({
+                    html: `<div class="route-seq-badge">${idx + 1}</div>`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13],
+                    className: ''
+                }),
+                interactive: true,
+                zIndexOffset: 500
+            }).bindPopup(`<b>Step ${idx + 1}</b><br>${escapeHtml(inst.text || '')}`);
+
+            badge.addTo(map);
+            stepMarkers.push(badge);
+        });
+    }
+
+    function closeDirections() {
+        clearRoute();
+        if (map) map.flyTo([11.58, 123.20], 11, { duration: 0.8 });
+    }
+        function getDirectionIcon(type) {
+        const map = {
+            0: 'fa-arrow-up', 1: 'fa-arrow-up', 2: 'fa-arrow-right', 3: 'fa-arrow-right',
+            4: 'fa-arrow-right', 5: 'fa-arrow-left', 6: 'fa-arrow-left', 7: 'fa-arrow-left',
+            8: 'fa-undo', 9: 'fa-arrow-up', 10: 'fa-flag-checkered', 11: 'fa-arrow-up',
+            12: 'fa-arrow-right', 13: 'fa-arrow-left', 14: 'fa-arrow-right', 15: 'fa-arrow-left'
+        };
+        return map[type] || 'fa-arrow-up';
+    }
+function clearRoute() {
+    if (routingControl) {
+        try { map.removeControl(routingControl); } catch(e) {}
+        routingControl = null;
+    }
+    // Remove numbered step badges
+    stepMarkers.forEach(m => { try { map.removeLayer(m); } catch(e) {} });
+    stepMarkers = [];
+
+    const panel = document.getElementById('routePanel');
+    if (panel) panel.classList.remove('active');
+}
+
+    function initMap() {
+        if (map) map.remove();
+        allMarkers = [];
+        map = L.map('map', { zoomControl: true }).setView([11.58, 123.20], 12);
+        currentTileLayer = satelliteLayer;
+        satelliteLayer.addTo(map);
+        L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+
+        // 1. RENDER MATERIAL SOURCES
+        const locations = [
+            { lat: 11.539417, lng: 123.139444, name: 'Cabilao Pandan Area', materialId: 1, address: 'Cabilao Pequeno, Carles, Iloilo', image: 'img/pandan.jpg', desc: 'Primary source of pandan leaves for weaving.' },
+            { lat: 11.562083, lng: 123.158417, name: 'Buri Palm Area', materialId: 3, address: 'Carles, Iloilo', image: 'img/buri.jpg', desc: 'Buri palm trees for hats, bags, and fans.' },
+            { lat: 11.526556, lng: 123.107639, name: 'Cawayan Bamboo Forest', materialId: 4, address: 'Cawayan, Carles, Iloilo', image: 'img/bamboo.jpg', desc: 'Bamboo poles for rafts and furniture.' },
+            { lat: 11.634583, lng: 123.344750, name: 'Gigantes Shell Area', materialId: 2, address: 'Gigantes Island, Carles', image: 'img/shell.jpg', desc: 'Abundant seashells for jewelry and decor.' }
+        ];
+
+        locations.forEach(loc => {
+            const customIcon = L.divIcon({
+                html: `<div style="position:relative;width:44px;height:56px;"><img src="${loc.image}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.3);" onerror="this.src='https://via.placeholder.com/44'"><div style="position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid white;"></div></div>`,
+                iconSize: [44, 60], iconAnchor: [22, 58], popupAnchor: [0, -58], className: ''
+            });
+            const safeName = escapeHtml(loc.name).replace(/'/g, "\\'");
+            const popupContent = `<div style="min-width:200px;"><div style="display:flex;gap:10px;margin-bottom:8px;"><img src="${loc.image}" style="width:45px;height:45px;border-radius:8px;object-fit:cover;" onerror="this.src='https://via.placeholder.com/45'"><div><h4 style="color:#2d5016;margin:0;">${loc.name}</h4></div></div><p style="font-size:11px;color:#555;margin:5px 0;">${loc.desc}</p><p style="font-size:11px;color:#666;"><i class="fas fa-map-pin"></i> ${loc.address}</p><div style="display:flex;gap:5px;margin-top:8px;"><button onclick="showCraftsByMaterial(${loc.materialId})" style="flex:1;background:#2d5016;color:white;border:none;padding:6px;border-radius:20px;cursor:pointer;font-size:11px;font-family:inherit;">View Crafts</button><button class="popup-directions-btn" onclick="startDirections(${loc.lat}, ${loc.lng}, '${safeName}')"><i class="fas fa-route"></i> Directions</button></div></div>`;
+            const marker = L.marker([loc.lat, loc.lng], { icon: customIcon }).bindPopup(popupContent, { maxWidth: 250 }).addTo(map);
+            allMarkers.push({ marker, type: 'material', data: loc });
+        });
+
+        // 2. RENDER STORES
+        const locationListContainer = document.getElementById('locationList');
+        let listHTML = '';
+
+        fetch(`${API_URL}/stores`)
+            .then(res => res.json())
+            .then(stores => {
+                window.storesData = stores; // Save for later refresh
+
+                stores.forEach(store => {
+                    const storeIcon = L.divIcon({
+                        html: `<div style="position:relative;width:44px;height:56px;"><div style="width:44px;height:44px;border-radius:50%;background:#006994;display:flex;align-items:center;justify-content:center;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.3);font-size:20px;color:white;"><i class="fas fa-store"></i></div><div style="position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid white;"></div></div>`,
+                        iconSize: [44, 60], iconAnchor: [22, 58], popupAnchor: [0, -58], className: ''
+                    });
+
+                    const safeStoreName = escapeHtml(store.store_name || 'Store').replace(/'/g, "\\'");
+                    const popupContent = `
+                        <div style="min-width:200px;">
+                            <div style="display:flex;gap:10px;margin-bottom:8px;">
+                                <div style="width:45px;height:45px;border-radius:8px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;color:#006994;font-size:20px;"><i class="fas fa-store"></i></div>
+                                <div><h4 style="color:#006994;margin:0;">${escapeHtml(store.store_name)}</h4></div>
+                            </div>
+                            <p style="font-size:11px;color:#555;margin:5px 0;"><i class="fas fa-user"></i> Owner: ${escapeHtml(store.seller_name || 'Unknown')}</p>
+                            <p style="font-size:11px;color:#666;"><i class="fas fa-map-pin"></i> ${escapeHtml(store.address || 'Carles, Iloilo')}</p>
+                            <div style="display:flex;gap:5px;margin-top:8px;">
+                                <button class="popup-directions-btn" onclick="startDirections(${store.latitude}, ${store.longitude}, '${safeStoreName}')">
+                                    <i class="fas fa-route"></i> Get Directions
+                                </button>
+                            </div>
+                        </div>`;
+                    const marker = L.marker([parseFloat(store.latitude), parseFloat(store.longitude)], { icon: storeIcon }).bindPopup(popupContent, { maxWidth: 250 }).addTo(map);
+                    allMarkers.push({ marker, type: 'store', data: store });
+
+                    // Build card
+                    listHTML += `
+                        <div class="location-item" data-location-type="store" onclick="flyToLocation(${store.latitude},${store.longitude})" style="border-left-color: #2d5016; display:flex; flex-direction:column; padding:12px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-radius: 12px; margin-bottom: 12px;">
+                            <div style="display:flex; align-items:flex-start; width:100%; gap: 12px;" class="store-top-section">
+                                <div style="flex:1;">
+                                    <div class="location-name" style="font-size:14px; margin-bottom:4px; color:#2d5016; font-weight: 800;">
+                                        <i class="fas fa-store" style="background:#2d5016; color:white; padding:6px; border-radius:50%; font-size:12px;"></i>
+                                        ${escapeHtml(store.store_name)}
+                                    </div>
+                                    <div class="location-address" style="font-size:12px; color:#666; margin-bottom:2px;">
+                                        <i class="fas fa-map-marker-alt" style="color:#888;"></i> ${escapeHtml(store.address || 'Carles, Iloilo')}
+                                    </div>
+                                    <div style="font-size:11px; color:#888;">
+                                        <i class="fas fa-user"></i> Owner: ${escapeHtml(store.seller_name || 'Unknown')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; margin-top:12px; width:100%;" class="store-bottom-section">
+                                <button onclick="event.stopPropagation(); startDirections(${store.latitude}, ${store.longitude}, '${safeStoreName}')"
+                                        style="background:#006994; color:white; border:none; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-route"></i> Directions
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                locations.forEach(loc => {
+                    const safeName = escapeHtml(loc.name).replace(/'/g, "\\'");
+                    listHTML += `
+                        <div class="location-item" data-location-type="material" onclick="flyToLocation(${loc.lat},${loc.lng})">
+                            <div class="location-name"><img src="${loc.image}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #2d5016;">${loc.name}</div>
+                            <div class="location-address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</div>
+                            <div style="font-size:11px;color:#555;">${loc.desc.substring(0, 60)}...</div>
+                            <div style="margin-top:6px;">
+                                <button onclick="event.stopPropagation(); startDirections(${loc.lat}, ${loc.lng}, '${safeName}')"
+                                        style="background:#006994;color:white;border:none;padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:600;cursor:pointer;font-family:inherit;">
+                                    <i class="fas fa-route"></i> Directions
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                locationListContainer.innerHTML = listHTML;
+                refreshStoreListUI(); // Immediately try to add crafts if they are already loaded
+            })
+            .catch(err => {
+                console.error('Error loading stores:', err);
+                locations.forEach(loc => {
+                    const safeName = escapeHtml(loc.name).replace(/'/g, "\\'");
+                    listHTML += `
+                        <div class="location-item" data-location-type="material" onclick="flyToLocation(${loc.lat},${loc.lng})">
+                            <div class="location-name"><img src="${loc.image}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #2d5016;">${loc.name}</div>
+                            <div class="location-address"><i class="fas fa-map-marker-alt"></i> ${loc.address}</div>
+                            <div style="margin-top:6px;">
+                                <button onclick="event.stopPropagation(); startDirections(${loc.lat}, ${loc.lng}, '${safeName}')"
+                                        style="background:#006994;color:white;border:none;padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:600;cursor:pointer;font-family:inherit;">
+                                    <i class="fas fa-route"></i> Directions
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                locationListContainer.innerHTML = listHTML;
+                applyLocationFilter(activeLocationFilter);
+            });
+    }
+
+    function refreshStoreListUI() {
+        const locationListContainer = document.getElementById('locationList');
+        if (!locationListContainer) return;
+        
+        const storeCards = locationListContainer.querySelectorAll('[data-location-type="store"]');
+        
+        storeCards.forEach(card => {
+            if (card.querySelector('button')?.innerText.includes('Crafts')) return;
+
+            const nameEl = card.querySelector('.location-name');
+            if (!nameEl) return;
+            const storeName = nameEl.innerText.trim();
+
+            const store = (window.storesData || []).find(s => s.store_name === storeName);
+            if (!store) return;
+
+            const sellerCrafts = craftsData.filter(c => c.seller_name === store.seller_name);
+            const craftCount = sellerCrafts.length;
+
+            if (craftCount > 0) {
+                const thumbUrl = sellerCrafts[0].main_image || 'https://via.placeholder.com/60';
+                const newBtn = `<button onclick="event.stopPropagation(); openSellerCrafts('${escapeHtml(store.seller_name)}')" style="background:#2d5016; color:white; border:none; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px;"><i class="fas fa-hands"></i> View ${craftCount} Crafts</button>`;
+                
+                const topSection = card.querySelector('.store-top-section');
+                if (topSection && !topSection.querySelector('img')) {
+                    topSection.innerHTML = `<img src="${thumbUrl}" style="width:60px; height:60px; border-radius:8px; object-fit:cover; margin-right:12px; border:1px solid #ddd;">${topSection.innerHTML}`;
+                }
+
+                const bottomSection = card.querySelector('.store-bottom-section');
+                if (bottomSection) {
+                    bottomSection.insertAdjacentHTML('afterbegin', newBtn);
+                }
+            }
+        });
+    }
+
+    function flyToLocation(lat, lng) {
+        map.flyTo([lat, lng], 16);
+        setTimeout(() => {
+            allMarkers.forEach(item => {
+                const ll = item.marker.getLatLng();
+                if (Math.abs(ll.lat - lat) < 0.005 && Math.abs(ll.lng - lng) < 0.005) {
+                    item.marker.openPopup();
+                }
+            });
+        }, 1200);
+    }
+
+    function showCraftsByMaterial(materialId) {
+        showSection('crafts');
+        const filtered = craftsData.filter(c => c.material_id === materialId);
+        document.getElementById('allCrafts').innerHTML = filtered.length ? filtered.map(c => buildCraftCard(c)).join('') : '<div style="text-align:center;padding:40px;">No crafts found.</div>';
+        const materialLabels = { 1: 'Pandan', 2: 'Shell', 3: 'Buri', 4: 'Bamboo' };
+        document.getElementById('craftsTitle').innerText = materialLabels[materialId] + ' Crafts from Carles';
+        document.getElementById('showAllBtn').style.display = 'block';
+    }
+
+    function openSellerCrafts(sellerName) {
+        showSection('crafts');
+        const filtered = craftsData.filter(c => c.seller_name === sellerName);
+        document.getElementById('allCrafts').innerHTML = filtered.length ? filtered.map(c => buildCraftCard(c)).join('') : '<div style="text-align:center;padding:40px;">No crafts found for this seller.</div>';
+        document.getElementById('craftsTitle').innerText = `Crafts by ${sellerName}`;
+        document.getElementById('showAllBtn').style.display = 'block';
+    }
+
+    function toggleSatellite() { if (currentTileLayer) map.removeLayer(currentTileLayer); satelliteLayer.addTo(map); currentTileLayer = satelliteLayer; showToast('🗺️ Satellite View'); }
+    function toggleStreet() { if (currentTileLayer) map.removeLayer(currentTileLayer); streetLayer.addTo(map); currentTileLayer = streetLayer; showToast('🗺️ Street View'); }
+
+    window.handleSearch = function() {
+        const term = document.getElementById('heroSearchInput').value.toLowerCase().trim();
+        const materialNames = {1: 'pandan', 2: 'shell', 3: 'buri', 4: 'bamboo'};
+        const filtered = craftsData.filter(c =>
+            (c.title || '').toLowerCase().includes(term) ||
+            (c.description || '').toLowerCase().includes(term) ||
+            (c.seller_name || '').toLowerCase().includes(term) ||
+            (c.seller_barangay || '').toLowerCase().includes(term) ||
+            (materialNames[c.material_id] || '').includes(term)
+        );
+        document.getElementById('allCrafts').innerHTML = filtered.length ? filtered.map(c => buildCraftCard(c)).join('') : '<div style="text-align:center;padding:40px;">No crafts found.</div>';
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('tabCrafts').classList.add('active');
+        document.getElementById('craftsSection').classList.add('active');
+    };
+
+    function applyLocationFilter(filter) {
+        activeLocationFilter = filter;
+        allMarkers.forEach(({ marker, type }) => {
+            const shouldShow = filter === 'all' || type === filter;
+            if (shouldShow && !map.hasLayer(marker)) marker.addTo(map);
+            else if (!shouldShow && map.hasLayer(marker)) map.removeLayer(marker);
+        });
+        document.querySelectorAll('#locationList .location-item').forEach(item => {
+            item.style.display = filter === 'all' || item.dataset.locationType === filter ? '' : 'none';
+        });
+        document.querySelectorAll('.location-filter-btn').forEach(button => {
+            const selected = button.dataset.locationFilter === filter;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+    }
+
+    function showAllCrafts() {
+        renderAllCrafts();
+        document.getElementById('showAllBtn').style.display = 'none';
+        document.getElementById('craftsTitle').innerText = 'Take home a piece of Carles';
+    }
+
+    let confirmCallback = null;
+    function showConfirm(message, callback) { document.getElementById('confirmMessage').innerText = message; document.getElementById('confirmModal').style.display = 'flex'; confirmCallback = callback; }
+    function closeConfirmModal() { document.getElementById('confirmModal').style.display = 'none'; confirmCallback = null; }
+    document.addEventListener('DOMContentLoaded', function() {
+        const yesBtn = document.getElementById('confirmYesBtn');
+        if (yesBtn) yesBtn.addEventListener('click', function() { if (confirmCallback) confirmCallback(); closeConfirmModal(); });
+    });
+    document.addEventListener('click', function(event) {
+        if (event.target === document.getElementById('confirmModal')) closeConfirmModal();
+    });
+
+    document.getElementById('tabMaterials').addEventListener('click', () => showSection('materials'));
+    document.getElementById('tabCrafts').addEventListener('click', () => showSection('crafts'));
+    document.getElementById('tabMap').addEventListener('click', () => showSection('map'));
+    document.getElementById('tabReviews').addEventListener('click', () => showSection('reviews'));
+    document.getElementById('tabAbout').addEventListener('click', () => showSection('about'));
+    document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    document.querySelectorAll('.location-filter-btn').forEach(button => button.addEventListener('click', () => applyLocationFilter(button.dataset.locationFilter)));
+
+    function openAdminModal() { document.getElementById('adminModal').style.display = 'flex'; }
+    function closeAdminModal() { document.getElementById('adminModal').style.display = 'none'; }
+    async function adminLogin() {
+        const username = document.getElementById('adminUser').value;
+        const password = document.getElementById('adminPass').value;
+        try {
+            const res = await fetch(`${API_URL}/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+            const data = await res.json();
+            if (res.ok) { localStorage.setItem('adminToken', data.token); window.location.href = 'admin-dashboard.html'; }
+            else { document.getElementById('adminError').innerText = data.error; }
+        } catch(e) { document.getElementById('adminError').innerText = 'Connection error'; }
+    }
+
+    document.getElementById('zoomToCabilao')?.addEventListener('click', () => flyToLocation(11.539417, 123.139444));
+    document.getElementById('zoomToCawayan')?.addEventListener('click', () => flyToLocation(11.526556, 123.107639));
+    document.getElementById('zoomToBancal')?.addEventListener('click', () => flyToLocation(11.562083, 123.158417));
+    document.getElementById('zoomToGigantes')?.addEventListener('click', () => flyToLocation(11.634583, 123.344750));
+    document.getElementById('resetMap')?.addEventListener('click', () => map?.flyTo([11.58, 123.20], 11));
+    document.getElementById('toggleSatellite')?.addEventListener('click', toggleSatellite);
+    document.getElementById('toggleStreet')?.addEventListener('click', toggleStreet);
+    document.getElementById('currentLocationBtn')?.addEventListener('click', async () => {
+        try {
+            const loc = await getUserLocation();
+            if (map) map.flyTo([loc.lat, loc.lng], 16, { duration: 1 });
+        } catch (e) {
+            showToast('❌ ' + e.message);
+        }
+    });
+
+    loadMaterials();
+    loadCrafts();
+    loadReviews();
+    initMap();
+    initCraftStarRating();
+
+    function openReportModal() {
+      if (!currentCraftId) return;
+      document.getElementById('reportModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      document.getElementById('reportFormBody').style.display = 'block';
+      document.getElementById('reportSuccessBody').style.display = 'none';
+      document.getElementById('reportReason').value = '';
+      document.getElementById('reportName').value = '';
+      document.getElementById('reportEmail').value = '';
+      document.getElementById('reportDescription').value = '';
+      const btn = document.getElementById('reportSubmitBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    async function submitReport() {
+      const reason = document.getElementById('reportReason').value;
+      const reporter_name = document.getElementById('reportName').value.trim();
+      const reporter_email = document.getElementById('reportEmail').value.trim();
+      const description = document.getElementById('reportDescription').value.trim();
+
+      if (!reason) return showToast('Please select a reason');
+      if (!reporter_name) return showToast('Please enter your name');
+      if (reporter_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporter_email)) return showToast('Please enter a valid email');
+      if (!currentCraftId) return showToast('No craft selected');
+
+      const btn = document.getElementById('reportSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+      try {
+        const res = await fetch(`${API_URL}/reports`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            craft_id: currentCraftId,
+            reporter_name,
+            reporter_email: reporter_email || null,
+            reason,
+            description: description || null
+          })
+        });
+
+        if (res.ok) {
+          document.getElementById('reportFormBody').style.display = 'none';
+          document.getElementById('reportSuccessBody').style.display = 'block';
+          setTimeout(() => closeReportModal(), 3000);
+        } else {
+          const e = await res.json().catch(() => ({}));
+          showToast('Failed: ' + (e.error || 'Unknown error'));
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+        }
+      } catch (e) {
+        showToast('Connection error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+      }
+    }
+    // Global variables to hold Base64 strings
+let regMayorBase64 = '';
+let regBirBase64 = '';
+let regDtiBase64 = '';
+
+function openArtisanRegisterModal() {
+    document.getElementById('artisanRegisterModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeArtisanRegisterModal() {
+    document.getElementById('artisanRegisterModal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Compress and preview the uploaded image
+function handleRegImageUpload(event, previewId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 800;
+            const scaleSize = MAX_WIDTH / img.width;
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scaleSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            
+            const base64Str = canvas.toDataURL('image/jpeg', 0.7);
+            
+            if (previewId === 'previewMayor') regMayorBase64 = base64Str;
+            if (previewId === 'previewBir') regBirBase64 = base64Str;
+            if (previewId === 'previewDti') regDtiBase64 = base64Str;
+            
+            document.getElementById(previewId).innerHTML = `<img src="${base64Str}" style="width: 100%; height: 60px; object-fit: cover; border-radius: 4px;">`;
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function submitArtisanRegistration() {
+    const name = document.getElementById('regName').value.trim();
+    const storeName = document.getElementById('regStoreName').value.trim();
+    const contact = document.getElementById('regContact').value.trim();
+    const address = document.getElementById('regAddress').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    if (!name || !storeName || !contact || !address || !email || !password) {
+        return showToast('Please fill in all required fields.');
+    }
+    if (!regMayorBase64 || !regBirBase64) {
+        return showToast("Please upload both Mayor's Permit and BIR Certificate.");
+    }
+
+    const payload = {
+        name: name,
+        store_name: storeName,
+        contact_number: contact,
+        address: address,
+        email: email,         // NEW
+        password: password,   // NEW
+        mayor_permit: regMayorBase64,
+        bir_permit: regBirBase64,
+        dti_registration: regDtiBase64
+    };
+
+    try {
+        showToast('Submitting application... Please wait.');
+        
+        // We send this to the NEW artisan register route!
+        const res = await fetch(`${API_URL}/artisan/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const textData = await res.text();
+        if (res.ok) {
+            showToast('✅ Application submitted! You can now log in to check your status.');
+            closeArtisanRegisterModal();
+            document.getElementById('artisanRegisterForm').reset();
+            regMayorBase64 = ''; regBirBase64 = ''; regDtiBase64 = '';
+            document.getElementById('previewMayor').innerText = 'Click to Upload';
+            document.getElementById('previewBir').innerText = 'Click to Upload';
+            document.getElementById('previewDti').innerText = 'Click to Upload';
+        } else {
+            let errorMsg = "Server Error";
+            try { errorMsg = JSON.parse(textData).error || errorMsg; } catch(err) {}
+            showToast('❌ Failed: ' + errorMsg);
+        }
+    } catch (e) {
+        showToast('❌ Connection error.');
+    }
+}
+
+</script>
+</body>
+</html>

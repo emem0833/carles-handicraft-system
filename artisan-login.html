@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artisan Login | Carles Handicrafts</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: linear-gradient(rgba(45, 80, 22, 0.8), rgba(30, 58, 12, 0.9)), url('img/gigantes-bg.jpg') center/cover; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-box { background: white; padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+    .login-box img { width: 60px; margin-bottom: 15px; }
+    .login-box h2 { color: #2d5016; margin-bottom: 5px; }
+    .login-box p { color: #666; font-size: 13px; margin-bottom: 25px; }
+    .input-group { margin-bottom: 15px; text-align: left; }
+    .input-group label { display: block; font-size: 12px; font-weight: 700; color: #2d5016; margin-bottom: 5px; }
+    .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+    .input-group input:focus { border-color: #2d5016; }
+    .btn-login { width: 100%; padding: 12px; background: #2d5016; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; margin-top: 10px; }
+    .btn-login:hover { background: #1e3a0c; }
+    .error-msg { color: #c0392b; font-size: 12px; margin-top: 10px; font-weight: 600; }
+    .back-link { display: block; margin-top: 20px; font-size: 12px; color: #666; text-decoration: none; }
+    .back-link:hover { color: #2d5016; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <img src="img/tourismlogo.png" alt="Logo" onerror="this.style.display='none'">
+    <h2>Artisan Portal</h2>
+    <p>Log in to manage your shop and crafts</p>
+    
+    <div class="input-group">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="e.g., maria@email.com">
+    </div>
+    
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password">
+    </div>
+    
+    <button class="btn-login" onclick="loginArtisan()">Log In</button>
+    <p id="errorMsg" class="error-msg"></p>
+    
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Public Site</a>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5002/api';
+
+    async function loginArtisan() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('errorMsg');
+      
+      if (!email || !password) {
+        err.innerText = "Please enter both email and password.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/artisan/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          // Save token and name to browser storage
+          localStorage.setItem('artisanToken', data.token);
+          localStorage.setItem('artisanName', data.name);
+          
+          // Redirect to their dashboard
+          window.location.href = 'artisan-dashboard.html';
+        } else {
+          err.innerText = data.error || "Login failed.";
+        }
+      } catch (e) {
+        err.innerText = "Connection error. Is the server running?";
+      }
+    }
+  </script>
+</body>
+</html>
